@@ -4,7 +4,9 @@
 
 Lean 4 + Mathlib formalisation of results from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
 
-All mathematics: Kari A Light.
+The mathematics of THE EXACT AND FREE SYSTEM is by Kari A Light.
+
+[The protected direction](docs/shadow-proposition.md) presents her collaboration proposal and a separate sufficient condition for pinning zeros to the line.
 
 ## KL1 — the per-dimension uniqueness result (`ExistenceSystem/KL1.lean`)
 
