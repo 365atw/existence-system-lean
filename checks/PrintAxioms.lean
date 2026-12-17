@@ -422,3 +422,6 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.NearAdmissibility.nearMiss_near_closure
 #print axioms ExistenceSystem.NearAdmissibility.near_band_at_critical
 #print axioms ExistenceSystem.NearAdmissibility.phase_trivial_iff_window
+
+#print axioms ExistenceSystem.ShadowProposition.protected_direction
+#print axioms ExistenceSystem.ShadowProposition.pinned_of_monotone
