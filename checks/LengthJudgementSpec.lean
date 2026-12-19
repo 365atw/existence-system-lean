@@ -1,0 +1,202 @@
+import ExistenceSystem.LengthJudgement
+
+/-!
+Spec for `ExistenceSystem.LengthJudgement` — the length judgement by halves
+(RH Dance T4, step 22: the Portal half). All mathematics: Kari A Light.
+
+This file is the ledger of the step. Every statement of the step is written here once, as a
+named `Prop` ending in `Statement`. A statement written here is STATED. A statement followed
+by an `example` that closes it from the module is PROVED: the `example` does not elaborate
+until the module proves the theorem it names, and that failure is the check each proof
+starts from. A statement with no `example` is STATED and not proved.
+
+Run: `lake env lean checks/LengthJudgementSpec.lean`. Exit 0 means every `example` closes.
+
+The statements are grouped as the module is: the Portal half, the agreement law, the four
+quadrants, judging, the `p`-th power, the class, the four perfect ideals, the twelve-star.
+-/
+
+open ExistenceSystem ExistenceSystem.TheThing ExistenceSystem.Summit
+open ExistenceSystem.LengthJudgement
+open NumberField
+
+universe u
+
+namespace LengthJudgementSpec
+
+/-! ## 1. The Portal half: the quarter-turn test -/
+
+/-- An element with `i² = −1`, raised to an odd power `n`, returns as `χ_{−4}(n)·i`. -/
+def PortalPowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (i : R), i ^ 2 = -1 → ∀ n : ℕ, Odd n →
+    i ^ n = ((ZMod.χ₄ (n : ℤ) : ℤ) : R) * i
+
+/-- The Portal sign read from `n mod 4`. -/
+def PortalSignStatement : Prop :=
+  ∀ n : ℕ, (ZMod.χ₄ (n : ℤ) = 1 ↔ n % 4 = 1) ∧ (ZMod.χ₄ (n : ℤ) = -1 ↔ n % 4 = 3) ∧
+    (ZMod.χ₄ (n : ℤ) = 0 ↔ n % 2 = 0)
+
+/-- The Portal's own judgement in `ℤ[i]`, one long: `p` stays prime exactly when the sign is `−1`. -/
+def PortalOneLongStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], Prime (p : GaussianInt) ↔ ZMod.χ₄ (p : ℤ) = -1
+
+/-- The Portal's own judgement in `ℤ[i]`, two short: `p = a² + b²` exactly when the sign is not `−1`. -/
+def PortalTwoShortStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], (∃ a b : ℕ, a ^ 2 + b ^ 2 = p) ↔ ZMod.χ₄ (p : ℤ) ≠ -1
+
+/-- The Note sign read from `n mod 5`. -/
+def NoteSignStatement : Prop :=
+  ∀ n : ℕ, (χ₅ (n : ℤ) = 1 ↔ n % 5 = 1 ∨ n % 5 = 4) ∧
+    (χ₅ (n : ℤ) = -1 ↔ n % 5 = 2 ∨ n % 5 = 3) ∧ (χ₅ (n : ℤ) = 0 ↔ n % 5 = 0)
+
+/-! ## 2. The agreement law -/
+
+/-- Two short exactly when the Portal and the Note agree; one long exactly when they disagree. -/
+def AgreementStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
+    (χ_neg20 (p : ℤ) = 1 ↔ ZMod.χ₄ (p : ℤ) = χ₅ (p : ℤ)) ∧
+    (χ_neg20 (p : ℤ) = -1 ↔ ZMod.χ₄ (p : ℤ) = -χ₅ (p : ℤ))
+
+/-- On C exactly at the two primes where one half is `0`. -/
+def OnCStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], χ_neg20 (p : ℤ) = 0 ↔ p = 2 ∨ p = 5
+
+/-- Agreement gives the two short ideals. -/
+def TwoShortOfAgreeStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ZMod.χ₄ (p : ℤ) = χ₅ (p : ℤ) →
+    ∃ 𝔮 𝔮' : Ideal (𝓞 K), 𝔮.IsPrime ∧ 𝔮'.IsPrime ∧ 𝔮 ≠ 𝔮' ∧
+      Ideal.absNorm 𝔮 = p ∧ Ideal.absNorm 𝔮' = p ∧ 𝔮 * 𝔮' = Ideal.span {(p : 𝓞 K)}
+
+/-- Disagreement gives the one long ideal. -/
+def OneLongOfDisagreeStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ZMod.χ₄ (p : ℤ) = -χ₅ (p : ℤ) →
+    (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ ¬ ∃ I : Ideal (𝓞 K), Ideal.absNorm I = p
+
+/-! ## 3. The four quadrants -/
+
+/-- The judgement is the product of the quadrant's two signs. -/
+def JudgementOfQuadrantStatement : Prop :=
+  ∀ n : ℤ, χ_neg20 n = (quadrant n).1 * (quadrant n).2
+
+/-- A prime other than 2 and 5 sits in exactly one of the four quadrants. -/
+def QuadrantCasesStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
+    quadrant p = (1, 1) ∨ quadrant p = (-1, 1) ∨ quadrant p = (-1, -1) ∨ quadrant p = (1, -1)
+
+/-- Each quadrant is two residue classes mod 20: eight classes, four quadrants. -/
+def QuadrantResiduesStatement : Prop :=
+  ∀ n : ℕ, (quadrant n = (1, 1) ↔ n % 20 = 1 ∨ n % 20 = 9) ∧
+    (quadrant n = (-1, -1) ↔ n % 20 = 3 ∨ n % 20 = 7) ∧
+    (quadrant n = (1, -1) ↔ n % 20 = 13 ∨ n % 20 = 17) ∧
+    (quadrant n = (-1, 1) ↔ n % 20 = 11 ∨ n % 20 = 19)
+
+/-! ## 4. Judging -/
+
+/-- The pair (Portal sign, Note sign) judges completely. -/
+def PairJudgesStatement : Prop :=
+  Judges (fun p : ℕ => quadrant p)
+
+/-- Nothing read from `p mod 5` judges. -/
+def NoteAloneStatement : Prop :=
+  ∀ (α : Type u) (g : ZMod 5 → α), ¬ Judges (fun p : ℕ => g (p : ZMod 5))
+
+/-- Nothing read from `p mod 4` judges. -/
+def PortalAloneStatement : Prop :=
+  ∀ (α : Type u) (g : ZMod 4 → α), ¬ Judges (fun p : ℕ => g (p : ZMod 4))
+
+/-- The Note sign alone does not judge. -/
+def NoteSignAloneStatement : Prop :=
+  ¬ Judges (fun p : ℕ => χ₅ (p : ℤ))
+
+/-- The Portal sign alone does not judge. -/
+def PortalSignAloneStatement : Prop :=
+  ¬ Judges (fun p : ℕ => ZMod.χ₄ (p : ℤ))
+
+/-- `p mod 20` judges. -/
+def ModTwentyJudgesStatement : Prop :=
+  Judges (fun p : ℕ => (p : ZMod 20))
+
+/-! ## 5. The judge is the `p`-th power -/
+
+/-- The Note half: `s² = 5` gives `s^p = χ₅(p)·s` up to a multiple of `p`. -/
+def NotePowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (s : R), s ^ 2 = 5 → ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
+    ∃ y : R, s ^ p = ((χ₅ (p : ℤ) : ℤ) : R) * s + (p : R) * y
+
+/-- THE THING: `d² = −5` gives `d^p = χ_{−20}(p)·d` up to a multiple of `p`. -/
+def ThingPowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (d : R), d ^ 2 = -5 → ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
+    ∃ y : R, d ^ p = ((χ_neg20 (p : ℤ) : ℤ) : R) * d + (p : R) * y
+
+/-- The house: with `i² = −1` and `s² = 5`, the power of `i·s` carries the product of the halves. -/
+def HousePowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (i s : R), i ^ 2 = -1 → s ^ 2 = 5 →
+    ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
+      ∃ y : R, (i * s) ^ p = ((ZMod.χ₄ (p : ℤ) * χ₅ (p : ℤ) : ℤ) : R) * (i * s) + (p : R) * y
+
+/-- In THE THING's ring of integers the `p`-th power is the identity up to multiples of `p`
+when the judgement is two short, and the mirror `conjO` when it is one long. -/
+def FrobeniusIsMirrorStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ x : 𝓞 K,
+    (χ_neg20 (p : ℤ) = 1 → ∃ y : 𝓞 K, x ^ p = x + (p : 𝓞 K) * y) ∧
+    (χ_neg20 (p : ℤ) = -1 → ∃ y : 𝓞 K, x ^ p = conjO x + (p : 𝓞 K) * y)
+
+/-! ## 6. The quadrant also reads the class -/
+
+/-- `p = x² + 5y²` puts `p` in the quadrant `(+,+)`. -/
+def QuadrantOfPrincipalStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ∀ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2 →
+    quadrant p = (1, 1)
+
+/-- `2p = x² + 5y²` puts `p` in the quadrant `(−,−)`. -/
+def QuadrantOfNonprincipalStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ∀ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2 →
+    quadrant p = (-1, -1)
+
+/-- The quadrant judges the class: `(+,+)` is exactly `p = x² + 5y²`, and `(−,−)` is exactly
+`2p = x² + 5y²`. -/
+def QuadrantJudgesClassStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
+    (quadrant p = (1, 1) ↔ ∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∧
+    (quadrant p = (-1, -1) ↔ ∃ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2)
+
+/-! ## 7. The four perfect ideals as moduli -/
+
+/-- An ideal of `ℤ[φ]` of norm 3,928,320 contains only rational integers divisible by 20. -/
+def PerfectIdealLevelStatement : Prop :=
+  ∀ I : Ideal (𝓞 KL16.K), Ideal.absNorm I = 3928320 →
+    ∀ k : ℤ, (k : 𝓞 KL16.K) ∈ I → (20 : ℤ) ∣ k
+
+/-- `p` modulo each of the four perfect ideals judges. -/
+def PerfectIdealsJudgeStatement : Prop :=
+  ∀ sd : KL16.SplittingData,
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₁ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₃ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₄ sd) (p : 𝓞 KL16.K))
+
+/-! ## 8. The twelve-star under the `p`-th power -/
+
+/-- `w² = w + 1` gives `w^p = w` or `w^p = 1 − w` up to a multiple of `p`, by the Note sign. -/
+def GoldenPowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (w : R), w ^ 2 = w + 1 → ∀ (p : ℕ) [Fact p.Prime],
+    (χ₅ (p : ℤ) = 1 → ∃ y : R, w ^ p = w + (p : R) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : R, w ^ p = (1 - w) + (p : R) * y)
+
+/-- On all of `ℤ[φ]` the `p`-th power is the identity up to multiples of `p` when the Note sign
+is `+1`, and the mirror `σ = star` when it is `−1`. -/
+def ZphiFrobeniusStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (x : Quadratic.Zphi),
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi, x ^ p = x + (p : Quadratic.Zphi) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi, x ^ p = star x + (p : Quadratic.Zphi) * y)
+
+/-- The coordinates of the twelve-star: the `p`-th power returns the star when the Note sign is
+`+1` and the mirrored star when it is `−1`, up to multiples of `p`. -/
+def TwelveStarPowStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3),
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi,
+      Icosahedral.qRaw i k ^ p = Icosahedral.qRaw i k + (p : Quadratic.Zphi) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi,
+      Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y)
+
+end LengthJudgementSpec
