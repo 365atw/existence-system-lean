@@ -31,23 +31,33 @@ def PortalPowStatement : Prop :=
   ∀ (R : Type u) [CommRing R] (i : R), i ^ 2 = -1 → ∀ n : ℕ, Odd n →
     i ^ n = ((ZMod.χ₄ (n : ℤ) : ℤ) : R) * i
 
+example : PortalPowStatement.{u} := fun _ _ _ hi _ hn => portal_pow hi hn
+
 /-- The Portal sign read from `n mod 4`. -/
 def PortalSignStatement : Prop :=
   ∀ n : ℕ, (ZMod.χ₄ (n : ℤ) = 1 ↔ n % 4 = 1) ∧ (ZMod.χ₄ (n : ℤ) = -1 ↔ n % 4 = 3) ∧
     (ZMod.χ₄ (n : ℤ) = 0 ↔ n % 2 = 0)
 
+example : PortalSignStatement := portal_sign
+
 /-- The Portal's own judgement in `ℤ[i]`, one long: `p` stays prime exactly when the sign is `−1`. -/
 def PortalOneLongStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], Prime (p : GaussianInt) ↔ ZMod.χ₄ (p : ℤ) = -1
+
+example : PortalOneLongStatement := fun _ _ => portal_one_long_iff
 
 /-- The Portal's own judgement in `ℤ[i]`, two short: `p = a² + b²` exactly when the sign is not `−1`. -/
 def PortalTwoShortStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], (∃ a b : ℕ, a ^ 2 + b ^ 2 = p) ↔ ZMod.χ₄ (p : ℤ) ≠ -1
 
+example : PortalTwoShortStatement := fun _ _ => portal_two_short_iff
+
 /-- The Note sign read from `n mod 5`. -/
 def NoteSignStatement : Prop :=
   ∀ n : ℕ, (χ₅ (n : ℤ) = 1 ↔ n % 5 = 1 ∨ n % 5 = 4) ∧
     (χ₅ (n : ℤ) = -1 ↔ n % 5 = 2 ∨ n % 5 = 3) ∧ (χ₅ (n : ℤ) = 0 ↔ n % 5 = 0)
+
+example : NoteSignStatement := note_sign
 
 /-! ## 2. The agreement law -/
 
@@ -57,9 +67,13 @@ def AgreementStatement : Prop :=
     (χ_neg20 (p : ℤ) = 1 ↔ ZMod.χ₄ (p : ℤ) = χ₅ (p : ℤ)) ∧
     (χ_neg20 (p : ℤ) = -1 ↔ ZMod.χ₄ (p : ℤ) = -χ₅ (p : ℤ))
 
+example : AgreementStatement := fun _ _ h2 h5 => agreement h2 h5
+
 /-- On C exactly at the two primes where one half is `0`. -/
 def OnCStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], χ_neg20 (p : ℤ) = 0 ↔ p = 2 ∨ p = 5
+
+example : OnCStatement := fun _ _ => on_C_iff
 
 /-- Agreement gives the two short ideals. -/
 def TwoShortOfAgreeStatement : Prop :=
@@ -67,10 +81,14 @@ def TwoShortOfAgreeStatement : Prop :=
     ∃ 𝔮 𝔮' : Ideal (𝓞 K), 𝔮.IsPrime ∧ 𝔮'.IsPrime ∧ 𝔮 ≠ 𝔮' ∧
       Ideal.absNorm 𝔮 = p ∧ Ideal.absNorm 𝔮' = p ∧ 𝔮 * 𝔮' = Ideal.span {(p : 𝓞 K)}
 
+example : TwoShortOfAgreeStatement := fun _ _ h2 h5 h => two_short_of_agree h2 h5 h
+
 /-- Disagreement gives the one long ideal. -/
 def OneLongOfDisagreeStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ZMod.χ₄ (p : ℤ) = -χ₅ (p : ℤ) →
     (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ ¬ ∃ I : Ideal (𝓞 K), Ideal.absNorm I = p
+
+example : OneLongOfDisagreeStatement := fun _ _ h2 h5 h => one_long_of_disagree h2 h5 h
 
 /-! ## 3. The four quadrants -/
 

@@ -425,3 +425,13 @@ depending on an `open` scope.
 
 #print axioms ExistenceSystem.ShadowProposition.protected_direction
 #print axioms ExistenceSystem.ShadowProposition.pinned_of_monotone
+
+#print axioms ExistenceSystem.LengthJudgement.portal_pow
+#print axioms ExistenceSystem.LengthJudgement.portal_sign
+#print axioms ExistenceSystem.LengthJudgement.portal_one_long_iff
+#print axioms ExistenceSystem.LengthJudgement.portal_two_short_iff
+#print axioms ExistenceSystem.LengthJudgement.note_sign
+#print axioms ExistenceSystem.LengthJudgement.agreement
+#print axioms ExistenceSystem.LengthJudgement.on_C_iff
+#print axioms ExistenceSystem.LengthJudgement.two_short_of_agree
+#print axioms ExistenceSystem.LengthJudgement.one_long_of_disagree
