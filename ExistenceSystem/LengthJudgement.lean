@@ -620,6 +620,135 @@ theorem twelve_star_pow (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3) :
         Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y) :=
   zphi_frobenius p (Icosahedral.qRaw i k)
 
+/-! ## 7. The four perfect ideals as moduli
+
+KL16's four perfect ideals of `ℤ[φ]` share the factor `(2)⁴·(3)·(√5)` and have norm
+`3,928,320 = 2⁸·3²·5·11·31`. A rational integer inside an ideal of that norm is a multiple of
+`20`. So `p` read modulo any one of the four ideals already carries `p mod 20`, and judges: the
+Portal half enters through `(2)⁴`, the Note half through `(√5)`. -/
+
+/-- An ideal of `ℤ[φ]` of norm `3,928,320` contains no rational integer other than multiples of
+`81,840 = 2⁴·3·5·11·31`: `N(I)` divides `N((k)) = k²`, and `2⁸·3²·5·11·31` dividing `k²` forces
+`16`, `3`, `5`, `11` and `31` to divide `k`. -/
+private lemma integer_dvd_of_mem (I : Ideal (𝓞 KL16.K)) (hI : Ideal.absNorm I = 3928320) (k : ℤ)
+    (hk : (k : 𝓞 KL16.K) ∈ I) : (81840 : ℤ) ∣ k := by
+  have hmem : (((k.natAbs : ℕ) : ℤ) : 𝓞 KL16.K) ∈ I := by
+    rcases Int.natAbs_eq k with h | h
+    · rw [← h]
+      exact hk
+    · have h' : ((k.natAbs : ℕ) : ℤ) = -k := by omega
+      rw [h', Int.cast_neg]
+      exact I.neg_mem hk
+  rw [Int.cast_natCast] at hmem
+  have hle : Ideal.span {((k.natAbs : ℕ) : 𝓞 KL16.K)} ≤ I :=
+    (Ideal.span_singleton_le_iff_mem I).mpr hmem
+  have hdvd := Ideal.absNorm_dvd_absNorm_of_le hle
+  rw [hI, Ideal.absNorm_span_natCast, RingOfIntegers.rank, KL16.finrank_K] at hdvd
+  have h16 : 16 ∣ k.natAbs :=
+    (Nat.pow_dvd_pow_iff two_ne_zero).mp (Dvd.dvd.trans (by norm_num) hdvd)
+  have h3 : 3 ∣ k.natAbs :=
+    Nat.prime_three.dvd_of_dvd_pow (Dvd.dvd.trans (by norm_num) hdvd)
+  have h5 : 5 ∣ k.natAbs :=
+    Nat.prime_five.dvd_of_dvd_pow (Dvd.dvd.trans (by norm_num) hdvd)
+  have h11 : 11 ∣ k.natAbs :=
+    (by norm_num : Nat.Prime 11).dvd_of_dvd_pow (Dvd.dvd.trans (by norm_num) hdvd)
+  have h31 : 31 ∣ k.natAbs :=
+    (by norm_num : Nat.Prime 31).dvd_of_dvd_pow (Dvd.dvd.trans (by norm_num) hdvd)
+  have h48 : 16 * 3 ∣ k.natAbs := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h16 h3
+  have h240 : 16 * 3 * 5 ∣ k.natAbs := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h48 h5
+  have h2640 : 16 * 3 * 5 * 11 ∣ k.natAbs :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h240 h11
+  have hall : 16 * 3 * 5 * 11 * 31 ∣ k.natAbs :=
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2640 h31
+  have hint : ((16 * 3 * 5 * 11 * 31 : ℕ) : ℤ) ∣ ((k.natAbs : ℕ) : ℤ) :=
+    Int.natCast_dvd_natCast.mpr hall
+  have he : ((16 * 3 * 5 * 11 * 31 : ℕ) : ℤ) = 81840 := by norm_num
+  rw [he] at hint
+  exact Int.dvd_natAbs.mp hint
+
+/-- **The level of a perfect ideal.** An ideal of `ℤ[φ]` of norm `3,928,320` contains no rational
+integer other than multiples of `20`. No splitting data is used. -/
+theorem perfect_ideal_level (I : Ideal (𝓞 KL16.K)) (hI : Ideal.absNorm I = 3928320) (k : ℤ)
+    (hk : (k : 𝓞 KL16.K) ∈ I) : (20 : ℤ) ∣ k :=
+  Dvd.dvd.trans (by norm_num) (integer_dvd_of_mem I hI k hk)
+
+/-- **A modulus of level 20 judges.** If the only rational integers in an ideal `I` are the
+multiples of `20`, then `p` read modulo `I` judges: two primes with the same residue differ by a
+multiple of `20`. -/
+theorem judges_of_level {S : Type*} [CommRing S] (I : Ideal S)
+    (hI : ∀ k : ℤ, (k : S) ∈ I → (20 : ℤ) ∣ k) :
+    Judges (fun p : ℕ => Ideal.Quotient.mk I (p : S)) := by
+  intro p q _ _ h
+  have h' : Ideal.Quotient.mk I (p : S) = Ideal.Quotient.mk I (q : S) := h
+  rw [Ideal.Quotient.eq] at h'
+  apply judgement_congr
+  apply hI
+  push_cast
+  exact h'
+
+/-- **Each of the four perfect ideals judges.** `p` read modulo any one of KL16's four perfect
+ideals determines `χ_{−20}(p)`. The ideals are built from KL16's borrowed `SplittingData`; the
+judging itself uses only their norm. Each ideal judges alone, by the factor `(2)⁴·(√5)` that all
+four share; the two choices that tell the four ideals apart (which prime above 11, which above
+31) play no part. -/
+theorem perfect_ideals_judge (sd : KL16.SplittingData) :
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₁ sd) (p : 𝓞 KL16.K)) ∧
+      Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
+      Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₃ sd) (p : 𝓞 KL16.K)) ∧
+      Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₄ sd) (p : 𝓞 KL16.K)) :=
+  ⟨judges_of_level _ (perfect_ideal_level _ (KL16.a₁_norm sd)),
+    judges_of_level _ (perfect_ideal_level _ (KL16.a₂_norm sd)),
+    judges_of_level _ (perfect_ideal_level _ (KL16.a₃_norm sd)),
+    judges_of_level _ (perfect_ideal_level _ (KL16.a₄_norm sd))⟩
+
+/-- `81,840` lies in `(2)⁴·(3)·(√5)·x·y` whenever `x` has norm `11` and `y` has norm `31`: an
+ideal contains its own norm. -/
+private lemma const_mem_base_mul (sd : KL16.SplittingData) {x y : Ideal (𝓞 KL16.K)}
+    (hx : Ideal.absNorm x = 11) (hy : Ideal.absNorm y = 31) :
+    (81840 : 𝓞 KL16.K) ∈ KL16.base sd * x * y := by
+  have h5 : (5 : 𝓞 KL16.K) ∈ sd.p5 := by
+    have h := Ideal.absNorm_mem sd.p5
+    rw [sd.p5_norm] at h
+    exact_mod_cast h
+  have h11 : (11 : 𝓞 KL16.K) ∈ x := by
+    have h := Ideal.absNorm_mem x
+    rw [hx] at h
+    exact_mod_cast h
+  have h31 : (31 : 𝓞 KL16.K) ∈ y := by
+    have h := Ideal.absNorm_mem y
+    rw [hy] at h
+    exact_mod_cast h
+  have hbase : (2 ^ 4 * 3 * 5 : 𝓞 KL16.K) ∈ KL16.base sd :=
+    Ideal.mul_mem_mul (Ideal.mul_mem_mul
+      (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self 2) 4)
+      (Ideal.mem_span_singleton_self 3)) h5
+  have h := Ideal.mul_mem_mul (Ideal.mul_mem_mul hbase h11) h31
+  have he : (81840 : 𝓞 KL16.K) = 2 ^ 4 * 3 * 5 * 11 * 31 := by norm_num
+  rw [he]
+  exact h
+
+/-- **The four perfect ideals are one reader on rational integers.** Each of the four contains
+exactly the multiples of `81,840 = 2⁴·3·5·11·31`. So `p` read modulo any of the four is the same
+reading, `p mod 81,840`; what tells the four ideals apart does not show on rational primes read
+this way. -/
+theorem perfect_ideals_integers (sd : KL16.SplittingData) (k : ℤ) :
+    ((k : 𝓞 KL16.K) ∈ KL16.a₁ sd ↔ (81840 : ℤ) ∣ k) ∧
+      ((k : 𝓞 KL16.K) ∈ KL16.a₂ sd ↔ (81840 : ℤ) ∣ k) ∧
+      ((k : 𝓞 KL16.K) ∈ KL16.a₃ sd ↔ (81840 : ℤ) ∣ k) ∧
+      ((k : 𝓞 KL16.K) ∈ KL16.a₄ sd ↔ (81840 : ℤ) ∣ k) := by
+  have key : ∀ {I : Ideal (𝓞 KL16.K)}, Ideal.absNorm I = 3928320 →
+      (81840 : 𝓞 KL16.K) ∈ I → ((k : 𝓞 KL16.K) ∈ I ↔ (81840 : ℤ) ∣ k) := by
+    intro I hI hmem
+    constructor
+    · exact integer_dvd_of_mem I hI k
+    · rintro ⟨c, rfl⟩
+      push_cast
+      exact I.mul_mem_right _ hmem
+  exact ⟨key (KL16.a₁_norm sd) (const_mem_base_mul sd sd.p11_norm sd.p31_norm),
+    key (KL16.a₂_norm sd) (const_mem_base_mul sd sd.q11_norm sd.q31_norm),
+    key (KL16.a₃_norm sd) (const_mem_base_mul sd sd.p11_norm sd.q31_norm),
+    key (KL16.a₄_norm sd) (const_mem_base_mul sd sd.q11_norm sd.p31_norm)⟩
+
 end ExistenceSystem.LengthJudgement
 
 end

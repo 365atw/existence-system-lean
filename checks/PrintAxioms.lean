@@ -453,3 +453,7 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.golden_pow
 #print axioms ExistenceSystem.LengthJudgement.zphi_frobenius
 #print axioms ExistenceSystem.LengthJudgement.twelve_star_pow
+#print axioms ExistenceSystem.LengthJudgement.perfect_ideal_level
+#print axioms ExistenceSystem.LengthJudgement.judges_of_level
+#print axioms ExistenceSystem.LengthJudgement.perfect_ideals_judge
+#print axioms ExistenceSystem.LengthJudgement.perfect_ideals_integers

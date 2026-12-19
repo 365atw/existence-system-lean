@@ -228,6 +228,15 @@ def PerfectIdealLevelStatement : Prop :=
   ∀ I : Ideal (𝓞 KL16.K), Ideal.absNorm I = 3928320 →
     ∀ k : ℤ, (k : 𝓞 KL16.K) ∈ I → (20 : ℤ) ∣ k
 
+example : PerfectIdealLevelStatement := fun I hI k hk => perfect_ideal_level I hI k hk
+
+/-- A modulus whose only rational integers are the multiples of 20 judges. -/
+def JudgesOfLevelStatement : Prop :=
+  ∀ (S : Type u) [CommRing S] (I : Ideal S), (∀ k : ℤ, (k : S) ∈ I → (20 : ℤ) ∣ k) →
+    Judges (fun p : ℕ => Ideal.Quotient.mk I (p : S))
+
+example : JudgesOfLevelStatement.{u} := fun _ _ I hI => judges_of_level I hI
+
 /-- `p` modulo each of the four perfect ideals judges. -/
 def PerfectIdealsJudgeStatement : Prop :=
   ∀ sd : KL16.SplittingData,
@@ -235,6 +244,20 @@ def PerfectIdealsJudgeStatement : Prop :=
     Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
     Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₃ sd) (p : 𝓞 KL16.K)) ∧
     Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₄ sd) (p : 𝓞 KL16.K))
+
+example : PerfectIdealsJudgeStatement := perfect_ideals_judge
+
+/-- The rational integers in each of the four perfect ideals are exactly the multiples of
+`81840 = 2⁴·3·5·11·31`, the same for all four: read on rational integers, the four ideals are one
+reader. -/
+def PerfectIdealsIntegersStatement : Prop :=
+  ∀ (sd : KL16.SplittingData) (k : ℤ),
+    ((k : 𝓞 KL16.K) ∈ KL16.a₁ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₂ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₃ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₄ sd ↔ (81840 : ℤ) ∣ k)
+
+example : PerfectIdealsIntegersStatement := perfect_ideals_integers
 
 /-! ## 8. The twelve-star under the `p`-th power -/
 
