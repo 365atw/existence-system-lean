@@ -2,18 +2,19 @@ import ExistenceSystem.LengthJudgement
 
 /-!
 Spec for `ExistenceSystem.LengthJudgement` — the length judgement by halves
-(RH Dance T4, step 22: the Portal half). All mathematics: Kari A Light.
+(RH Dance T4, step 22: the Portal half and the four quadrants). All mathematics: Kari A Light.
 
 This file is the ledger of the step. Every statement of the step is written here once, as a
 named `Prop` ending in `Statement`. A statement written here is STATED. A statement followed
 by an `example` that closes it from the module is PROVED: the `example` does not elaborate
 until the module proves the theorem it names, and that failure is the check each proof
-starts from. A statement with no `example` is STATED and not proved.
+starts from. A statement with no `example` is STATED and not proved. Every statement below
+carries its `example`.
 
 Run: `lake env lean checks/LengthJudgementSpec.lean`. Exit 0 means every `example` closes.
 
 The statements are grouped as the module is: the Portal half, the agreement law, the four
-quadrants, judging, the `p`-th power, the class, the four perfect ideals, the twelve-star.
+quadrants, judging, the `p`-th power, the twelve-star, the four perfect ideals, the class.
 -/
 
 open ExistenceSystem ExistenceSystem.TheThing ExistenceSystem.Summit
@@ -202,7 +203,75 @@ def FrobeniusIsMirrorStatement : Prop :=
 
 example : FrobeniusIsMirrorStatement := fun _ _ h2 x => frobenius_is_mirror h2 x
 
-/-! ## 6. The quadrant also reads the class -/
+/-! ## 6. The twelve-star under the `p`-th power -/
+
+/-- `w² = w + 1` gives `w^p = w` or `w^p = 1 − w` up to a multiple of `p`, by the Note sign. -/
+def GoldenPowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (w : R), w ^ 2 = w + 1 → ∀ (p : ℕ) [Fact p.Prime],
+    (χ₅ (p : ℤ) = 1 → ∃ y : R, w ^ p = w + (p : R) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : R, w ^ p = (1 - w) + (p : R) * y)
+
+example : GoldenPowStatement.{u} := fun _ _ _ hw p _ => golden_pow hw p
+
+/-- On all of `ℤ[φ]` the `p`-th power is the identity up to multiples of `p` when the Note sign
+is `+1`, and the mirror `σ = star` when it is `−1`. -/
+def ZphiFrobeniusStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (x : Quadratic.Zphi),
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi, x ^ p = x + (p : Quadratic.Zphi) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi, x ^ p = star x + (p : Quadratic.Zphi) * y)
+
+example : ZphiFrobeniusStatement := fun p _ x => zphi_frobenius p x
+
+/-- The coordinates of the twelve-star: the `p`-th power returns the star when the Note sign is
+`+1` and the mirrored star when it is `−1`, up to multiples of `p`. -/
+def TwelveStarPowStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3),
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi,
+      Icosahedral.qRaw i k ^ p = Icosahedral.qRaw i k + (p : Quadratic.Zphi) * y) ∧
+    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi,
+      Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y)
+
+example : TwelveStarPowStatement := fun p _ i k => twelve_star_pow p i k
+
+/-! ## 7. The four perfect ideals as moduli -/
+
+/-- An ideal of `ℤ[φ]` of norm 3,928,320 contains only rational integers divisible by 20. -/
+def PerfectIdealLevelStatement : Prop :=
+  ∀ I : Ideal (𝓞 KL16.K), Ideal.absNorm I = 3928320 →
+    ∀ k : ℤ, (k : 𝓞 KL16.K) ∈ I → (20 : ℤ) ∣ k
+
+example : PerfectIdealLevelStatement := fun I hI k hk => perfect_ideal_level I hI k hk
+
+/-- A modulus whose only rational integers are the multiples of 20 judges. -/
+def JudgesOfLevelStatement : Prop :=
+  ∀ (S : Type u) [CommRing S] (I : Ideal S), (∀ k : ℤ, (k : S) ∈ I → (20 : ℤ) ∣ k) →
+    Judges (fun p : ℕ => Ideal.Quotient.mk I (p : S))
+
+example : JudgesOfLevelStatement.{u} := fun _ _ I hI => judges_of_level I hI
+
+/-- `p` modulo each of the four perfect ideals judges. -/
+def PerfectIdealsJudgeStatement : Prop :=
+  ∀ sd : KL16.SplittingData,
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₁ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₃ sd) (p : 𝓞 KL16.K)) ∧
+    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₄ sd) (p : 𝓞 KL16.K))
+
+example : PerfectIdealsJudgeStatement := perfect_ideals_judge
+
+/-- The rational integers in each of the four perfect ideals are exactly the multiples of
+`81840 = 2⁴·3·5·11·31`, the same for all four: read on rational integers, the four ideals are one
+reader. -/
+def PerfectIdealsIntegersStatement : Prop :=
+  ∀ (sd : KL16.SplittingData) (k : ℤ),
+    ((k : 𝓞 KL16.K) ∈ KL16.a₁ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₂ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₃ sd ↔ (81840 : ℤ) ∣ k) ∧
+    ((k : 𝓞 KL16.K) ∈ KL16.a₄ sd ↔ (81840 : ℤ) ∣ k)
+
+example : PerfectIdealsIntegersStatement := perfect_ideals_integers
+
+/-! ## 8. The quadrant also reads the class -/
 
 /-- `p = x² + 5y²` puts `p` in the quadrant `(+,+)`. -/
 def QuadrantOfPrincipalStatement : Prop :=
@@ -254,73 +323,5 @@ def QuadrantReadsFormStatement : Prop :=
     (quadrant p = (-1, -1) ↔ ∃ x y : ℤ, (p : ℤ) = 2 * x ^ 2 + 2 * x * y + 3 * y ^ 2)
 
 example : QuadrantReadsFormStatement := fun _ _ h2 h5 => quadrant_reads_form h2 h5
-
-/-! ## 7. The four perfect ideals as moduli -/
-
-/-- An ideal of `ℤ[φ]` of norm 3,928,320 contains only rational integers divisible by 20. -/
-def PerfectIdealLevelStatement : Prop :=
-  ∀ I : Ideal (𝓞 KL16.K), Ideal.absNorm I = 3928320 →
-    ∀ k : ℤ, (k : 𝓞 KL16.K) ∈ I → (20 : ℤ) ∣ k
-
-example : PerfectIdealLevelStatement := fun I hI k hk => perfect_ideal_level I hI k hk
-
-/-- A modulus whose only rational integers are the multiples of 20 judges. -/
-def JudgesOfLevelStatement : Prop :=
-  ∀ (S : Type u) [CommRing S] (I : Ideal S), (∀ k : ℤ, (k : S) ∈ I → (20 : ℤ) ∣ k) →
-    Judges (fun p : ℕ => Ideal.Quotient.mk I (p : S))
-
-example : JudgesOfLevelStatement.{u} := fun _ _ I hI => judges_of_level I hI
-
-/-- `p` modulo each of the four perfect ideals judges. -/
-def PerfectIdealsJudgeStatement : Prop :=
-  ∀ sd : KL16.SplittingData,
-    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₁ sd) (p : 𝓞 KL16.K)) ∧
-    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
-    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₃ sd) (p : 𝓞 KL16.K)) ∧
-    Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₄ sd) (p : 𝓞 KL16.K))
-
-example : PerfectIdealsJudgeStatement := perfect_ideals_judge
-
-/-- The rational integers in each of the four perfect ideals are exactly the multiples of
-`81840 = 2⁴·3·5·11·31`, the same for all four: read on rational integers, the four ideals are one
-reader. -/
-def PerfectIdealsIntegersStatement : Prop :=
-  ∀ (sd : KL16.SplittingData) (k : ℤ),
-    ((k : 𝓞 KL16.K) ∈ KL16.a₁ sd ↔ (81840 : ℤ) ∣ k) ∧
-    ((k : 𝓞 KL16.K) ∈ KL16.a₂ sd ↔ (81840 : ℤ) ∣ k) ∧
-    ((k : 𝓞 KL16.K) ∈ KL16.a₃ sd ↔ (81840 : ℤ) ∣ k) ∧
-    ((k : 𝓞 KL16.K) ∈ KL16.a₄ sd ↔ (81840 : ℤ) ∣ k)
-
-example : PerfectIdealsIntegersStatement := perfect_ideals_integers
-
-/-! ## 8. The twelve-star under the `p`-th power -/
-
-/-- `w² = w + 1` gives `w^p = w` or `w^p = 1 − w` up to a multiple of `p`, by the Note sign. -/
-def GoldenPowStatement : Prop :=
-  ∀ (R : Type u) [CommRing R] (w : R), w ^ 2 = w + 1 → ∀ (p : ℕ) [Fact p.Prime],
-    (χ₅ (p : ℤ) = 1 → ∃ y : R, w ^ p = w + (p : R) * y) ∧
-    (χ₅ (p : ℤ) = -1 → ∃ y : R, w ^ p = (1 - w) + (p : R) * y)
-
-example : GoldenPowStatement.{u} := fun _ _ _ hw p _ => golden_pow hw p
-
-/-- On all of `ℤ[φ]` the `p`-th power is the identity up to multiples of `p` when the Note sign
-is `+1`, and the mirror `σ = star` when it is `−1`. -/
-def ZphiFrobeniusStatement : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (x : Quadratic.Zphi),
-    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi, x ^ p = x + (p : Quadratic.Zphi) * y) ∧
-    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi, x ^ p = star x + (p : Quadratic.Zphi) * y)
-
-example : ZphiFrobeniusStatement := fun p _ x => zphi_frobenius p x
-
-/-- The coordinates of the twelve-star: the `p`-th power returns the star when the Note sign is
-`+1` and the mirrored star when it is `−1`, up to multiples of `p`. -/
-def TwelveStarPowStatement : Prop :=
-  ∀ (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3),
-    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi,
-      Icosahedral.qRaw i k ^ p = Icosahedral.qRaw i k + (p : Quadratic.Zphi) * y) ∧
-    (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi,
-      Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y)
-
-example : TwelveStarPowStatement := fun p _ i k => twelve_star_pow p i k
 
 end LengthJudgementSpec

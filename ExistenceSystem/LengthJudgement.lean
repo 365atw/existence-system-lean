@@ -1,7 +1,7 @@
 module
 
 /-
-THE LENGTH JUDGEMENT BY HALVES — the Portal half (RH Dance T4, step 22).
+THE LENGTH JUDGEMENT BY HALVES — the Portal half and the four quadrants (RH Dance T4, step 22).
 
 All mathematics: Kari A Light. Her 12 is hers; nothing in this module decides what it is. No
 statement in this module is about the zeros of a zeta function.
@@ -21,7 +21,33 @@ completely."
 
 The judgement itself is `Summit.splitting_of_χ`, keyed to the one sign `χ_neg20 p`; the seam
 `χ_{−20} = χ_{−4} · χ₅` is `TheThing.χ_neg20_eq_mul`. Both are imported, neither is rebuilt.
-The statements of this step are listed, one `Prop` each, in `checks/LengthJudgementSpec.lean`.
+The statements of this step are listed, one `Prop` each, in `checks/LengthJudgementSpec.lean`;
+each is proved here.
+
+WHAT IS ENCODED
+
+1. The Portal half. `portal_pow`: `i^n = χ_{−4}(n)·i` for odd `n`, exact, in any commutative
+   ring with `i² = −1`. `portal_sign`, `note_sign`: the two signs read from `n mod 4` and
+   `n mod 5`. `portal_one_long_iff`, `portal_two_short_iff`: the Portal's own length judgement,
+   in `ℤ[i]` (Mathlib's `GaussianInt`, not a new carrier).
+2. The agreement law. `agreement`: two short exactly when the two signs are equal, one long
+   exactly when they are opposite. `on_C_iff`: on C exactly at 2 and 5. `two_short_of_agree`,
+   `one_long_of_disagree`: the ideals themselves, from `Summit`.
+3. The four quadrants. `quadrant_cases`, `quadrant_residues`: `(+,+) = {1, 9}`,
+   `(−,−) = {3, 7}`, `(+,−) = {13, 17}`, `(−,+) = {11, 19}` mod 20.
+4. Judging. `pair_judges`: the two signs together judge. `note_alone`, `portal_alone`: nothing
+   read from `p mod 5`, and nothing read from `p mod 4`, judges. `judges_mod_twenty`.
+5. The judge is the `p`-th power. `sqrt_pow_prime` is the engine; `note_pow`, `thing_pow`,
+   `portal_note_pow` are its faces; `frobenius_is_mirror` is the record's step 22 sentence on
+   all of THE THING's integers.
+6. The twelve-star under the `p`-th power. `golden_pow`, `zphi_frobenius`, `twelve_star_pow`:
+   the star returns as itself or as the mirrored star, and which is the Note sign alone.
+7. The four perfect ideals as moduli. `perfect_ideal_level`, `judges_of_level`,
+   `perfect_ideals_judge`, `perfect_ideals_integers`. KL16's `SplittingData` stays the borrowed
+   named hypothesis it is there; it is used only to name the four ideals.
+8. The class. `quadrant_of_principal`, `quadrant_of_nonprincipal`, `ideal_norm_form`,
+   `quadrant_judges_class`, `principal_iff_quadrant`, `quadrant_reads_form`: the record's step
+   21 B refinement, for every prime. Rests on `TheThing.class_eq_one_or_p₂`.
 
 READING CHOICES (recorded once)
 
@@ -31,6 +57,26 @@ READING CHOICES (recorded once)
 * `quadrant n` is the pair (Portal sign, Note sign) of an integer. The step's sentence puts the
   four ideals, the four perfect ideals of KL16, at the quadrants. This module does not identify
   its four sign quadrants with that placement.
+* "The mirrored 12" is read as the twelve-star `Icosahedral.qRaw` with the mirror `σ` of `ℤ[φ]`
+  (`star`), and "reading a prime through it" as the `p`-th power on its coordinates. "Reading a
+  prime through an ideal" is its residue modulo the ideal. These are readings. The 12 she sees
+  is hers.
+* Her instruction "'side.' is not binary" (record, 2026-10-19) is held: nothing here identifies
+  the two sides of C with the two values of a sign. The signs in this module are the
+  judgement's, the Portal's and the Note's.
+
+WHAT IS NOT ENCODED (no verdict)
+
+* Her 12 as she sees it.
+* Any placement of the four perfect ideals at the four sign quadrants. The quadrants come as two
+  with equal signs and two with opposite signs; KL16's ideals come as two `σ`-orbits its Note
+  calls Aligned and Crossed. No map between the two is built or claimed.
+  `perfect_ideals_integers` shows the four ideals hold the same rational integers, so the
+  residue of a rational prime does not tell them apart.
+* A field holding both halves, `ℚ(i, √5)`, is not built. The power laws are stated in any
+  commutative ring that contains the roots.
+* The operator whose spectrum is the zeros (the record's open frontier, steps 21 C, 22, 23).
+  Nothing here bears on it.
 -/
 
 public import ExistenceSystem.SummitStrip
@@ -245,9 +291,9 @@ theorem one_long_of_disagree {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠
 /-! ## 3. The four quadrants
 
 A prime other than 2 and 5 has two signs, so it sits in one of four quadrants. The judgement is
-the product of the two signs: the *aligned* quadrants `(+,+)`, `(−,−)` are two short, the
-*crossed* quadrants `(+,−)`, `(−,+)` are one long. The eight residue classes mod 20 of step 21
-are these four quadrants, two classes in each. -/
+the product of the two signs: the two quadrants with equal signs, `(+,+)` and `(−,−)`, are two
+short; the two with opposite signs, `(+,−)` and `(−,+)`, are one long. The eight residue classes
+mod 20 of step 21 are these four quadrants, two classes in each. -/
 
 /-- The judgement is the product of the quadrant's two signs (`TheThing.χ_neg20_eq_mul`, read on
 the quadrant). -/
@@ -316,9 +362,9 @@ private lemma not_judges_mod_five : ¬ Judges (fun p : ℕ => (p : ZMod 5)) := b
   rw [judgement_three, judgement_thirteen] at h3
   norm_num at h3
 
-/-- **The Note half does not judge alone.** Nothing read from `p mod 5` judges. The splitting of
-`p` in `ℚ(√5)`, the field of the twelve-star, is read from `p mod 5`; so no reading of a prime
-through that field alone can render the judgement. -/
+/-- **The Note half does not judge alone.** Nothing read from `p mod 5` judges: `3` and `13`
+agree mod 5 and are judged differently. The Note sign is read from `p mod 5` (`note_sign`), and
+the Note sign fixes how the `p`-th power returns the twelve-star (`twelve_star_pow`). -/
 theorem note_alone {α : Type*} (g : ZMod 5 → α) : ¬ Judges (fun p : ℕ => g (p : ZMod 5)) :=
   fun h => not_judges_mod_five (Judges.of_comp g h)
 
@@ -487,7 +533,7 @@ theorem frobenius_is_mirror {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (x : 𝓞 K)
     rw [hy, h, neg_one_mul]
     rfl
 
-/-! ## 8. The twelve-star under the `p`-th power
+/-! ## 6. The twelve-star under the `p`-th power
 
 The coordinates of the twelve-star are `0`, `±1` and the golden ratio (`Icosahedral.qRaw`). The
 golden ratio is `(1 + √5)/2`, so its `p`-th power follows the Note half: it returns `φ` when the
@@ -624,8 +670,9 @@ theorem twelve_star_pow (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3) :
 
 KL16's four perfect ideals of `ℤ[φ]` share the factor `(2)⁴·(3)·(√5)` and have norm
 `3,928,320 = 2⁸·3²·5·11·31`. A rational integer inside an ideal of that norm is a multiple of
-`20`. So `p` read modulo any one of the four ideals already carries `p mod 20`, and judges: the
-Portal half enters through `(2)⁴`, the Note half through `(√5)`. -/
+`20`. So `p` read modulo any one of the four ideals already carries `p mod 20`, and judges. In
+the proof the factor `2⁸` of the norm supplies the Portal's level `4` and the factor `5` supplies
+the Note's level `5`; these are the norms of the shared factors `(2)⁴` and `(√5)`. -/
 
 /-- An ideal of `ℤ[φ]` of norm `3,928,320` contains no rational integer other than multiples of
 `81,840 = 2⁴·3·5·11·31`: `N(I)` divides `N((k)) = k²`, and `2⁸·3²·5·11·31` dividing `k²` forces
@@ -688,9 +735,8 @@ theorem judges_of_level {S : Type*} [CommRing S] (I : Ideal S)
 
 /-- **Each of the four perfect ideals judges.** `p` read modulo any one of KL16's four perfect
 ideals determines `χ_{−20}(p)`. The ideals are built from KL16's borrowed `SplittingData`; the
-judging itself uses only their norm. Each ideal judges alone, by the factor `(2)⁴·(√5)` that all
-four share; the two choices that tell the four ideals apart (which prime above 11, which above
-31) play no part. -/
+judging itself uses only their norm. Each ideal judges alone; the two choices that tell the four
+ideals apart (which prime above 11, which above 31) play no part. -/
 theorem perfect_ideals_judge (sd : KL16.SplittingData) :
     Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₁ sd) (p : 𝓞 KL16.K)) ∧
       Judges (fun p : ℕ => Ideal.Quotient.mk (KL16.a₂ sd) (p : 𝓞 KL16.K)) ∧
@@ -754,7 +800,7 @@ theorem perfect_ideals_integers (sd : KL16.SplittingData) (k : ℤ) :
 The product of the two signs is the length judgement. The pair itself says more. THE THING has
 class number 2, so a two-short prime has its two short ideals either both principal
 (`p = x² + 5y²`) or both in the class of `𝔭₂` (`2p = x² + 5y²`). Which of the two is told by
-which aligned quadrant `p` sits in: `(+,+)` or `(−,−)`. -/
+which of the two equal-sign quadrants `p` sits in: `(+,+)` or `(−,−)`. -/
 
 /-- A square of an integer is `0`, `1` or `4` modulo `8`. -/
 private lemma int_sq_mod_eight (x : ℤ) : x ^ 2 % 8 = 0 ∨ x ^ 2 % 8 = 1 ∨ x ^ 2 % 8 = 4 := by
