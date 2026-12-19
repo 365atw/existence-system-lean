@@ -461,3 +461,5 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.quadrant_of_nonprincipal
 #print axioms ExistenceSystem.LengthJudgement.ideal_norm_form
 #print axioms ExistenceSystem.LengthJudgement.quadrant_judges_class
+#print axioms ExistenceSystem.LengthJudgement.principal_iff_quadrant
+#print axioms ExistenceSystem.LengthJudgement.quadrant_reads_form

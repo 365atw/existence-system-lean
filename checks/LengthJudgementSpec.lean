@@ -237,6 +237,24 @@ def QuadrantJudgesClassStatement : Prop :=
 
 example : QuadrantJudgesClassStatement := fun _ _ h2 h5 => quadrant_judges_class h2 h5
 
+/-- The same, said on the ideal: an ideal of norm `p` is principal exactly when `p` sits in the
+quadrant `(+,+)`. -/
+def PrincipalIffQuadrantStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ∀ 𝔮 : Ideal (𝓞 K), Ideal.absNorm 𝔮 = p →
+    (𝔮.IsPrincipal ↔ quadrant p = (1, 1))
+
+example : PrincipalIffQuadrantStatement :=
+  fun _ _ h2 h5 _ hN => principal_iff_quadrant h2 h5 hN
+
+/-- The two forms of the working record (step 21 B): `(+,+)` is exactly `p = x² + 5y²`, and `(−,−)`
+is exactly `p = 2x² + 2xy + 3y²`. -/
+def QuadrantReadsFormStatement : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
+    (quadrant p = (1, 1) ↔ ∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∧
+    (quadrant p = (-1, -1) ↔ ∃ x y : ℤ, (p : ℤ) = 2 * x ^ 2 + 2 * x * y + 3 * y ^ 2)
+
+example : QuadrantReadsFormStatement := fun _ _ h2 h5 => quadrant_reads_form h2 h5
+
 /-! ## 7. The four perfect ideals as moduli -/
 
 /-- An ideal of `ℤ[φ]` of norm 3,928,320 contains only rational integers divisible by 20. -/

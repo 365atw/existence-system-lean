@@ -879,6 +879,63 @@ theorem quadrant_judges_class {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p �
       exact absurd hq' (by decide)
     · exact h
 
+/-- **The same, said on the ideal.** An ideal of norm `p` (`p ≠ 2, 5` prime) is principal exactly
+when `p` sits in the quadrant `(+,+)`. In the quadrant `(−,−)` the two short ideals exist and
+neither is principal. -/
+theorem principal_iff_quadrant {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5)
+    {𝔮 : Ideal (𝓞 K)} (hN : Ideal.absNorm 𝔮 = p) : 𝔮.IsPrincipal ↔ quadrant p = (1, 1) := by
+  have hp : p.Prime := Fact.out
+  constructor
+  · intro h
+    obtain ⟨a, b, hab⟩ := norm_form_of_principal h
+    rw [hN] at hab
+    exact quadrant_of_principal h2 h5 hab
+  · intro hq
+    have hmem := Ideal.absNorm_ne_zero_iff_mem_nonZeroDivisors.mp
+      (show Ideal.absNorm 𝔮 ≠ 0 by rw [hN]; exact hp.ne_zero)
+    rcases principal_or_mul_p₂ hmem with h | h
+    · exact h
+    · obtain ⟨a, b, hab⟩ := norm_form_of_principal h
+      rw [map_mul, absNorm_p₂, hN] at hab
+      have hq' := quadrant_of_nonprincipal h2 h5 (x := a) (y := b)
+        (by rw [← hab]; push_cast; ring)
+      rw [hq] at hq'
+      exact absurd hq' (by decide)
+
+/-- A square of an integer has the parity of the integer. -/
+private lemma int_sq_mod_two (x : ℤ) : x ^ 2 % 2 = x % 2 := by
+  have h : x % 2 = 0 ∨ x % 2 = 1 := by omega
+  rcases h with h | h <;> simp [pow_two, Int.mul_emod, h]
+
+/-- `2n = X² + 5Y²` is the same as `n = 2x² + 2xy + 3y²`: put `X = 2x + y`, `Y = y`. -/
+private lemma double_form_iff (n : ℤ) :
+    (∃ X Y : ℤ, 2 * n = X ^ 2 + 5 * Y ^ 2) ↔
+      ∃ x y : ℤ, n = 2 * x ^ 2 + 2 * x * y + 3 * y ^ 2 := by
+  constructor
+  · rintro ⟨X, Y, h⟩
+    have hX := int_sq_mod_two X
+    have hY := int_sq_mod_two Y
+    obtain ⟨x, hx⟩ : ∃ x, X = Y + 2 * x := ⟨(X - Y) / 2, by omega⟩
+    subst hx
+    refine ⟨x, Y, ?_⟩
+    have h' : 2 * n = 2 * (2 * x ^ 2 + 2 * x * Y + 3 * Y ^ 2) := by
+      rw [h]
+      ring
+    exact mul_left_cancel₀ two_ne_zero h'
+  · rintro ⟨x, y, h⟩
+    exact ⟨2 * x + y, y, by rw [h]; ring⟩
+
+/-- **The two forms.** The working record's step 21 B, for every prime `p ≠ 2, 5`: `p` sits in
+the quadrant `(+,+)` (`p ≡ 1, 9 mod 20`) exactly when `p = x² + 5y²`, and in the quadrant `(−,−)`
+(`p ≡ 3, 7 mod 20`) exactly when `p = 2x² + 2xy + 3y²`. These are the two forms of discriminant
+`−20`, one for each ideal class of THE THING. -/
+theorem quadrant_reads_form {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5) :
+    (quadrant p = (1, 1) ↔ ∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∧
+      (quadrant p = (-1, -1) ↔
+        ∃ x y : ℤ, (p : ℤ) = 2 * x ^ 2 + 2 * x * y + 3 * y ^ 2) := by
+  obtain ⟨h1, h3⟩ := quadrant_judges_class h2 h5
+  exact ⟨h1, h3.trans (double_form_iff (p : ℤ))⟩
+
 end ExistenceSystem.LengthJudgement
 
 end
