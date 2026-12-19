@@ -487,6 +487,139 @@ theorem frobenius_is_mirror {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (x : 𝓞 K)
     rw [hy, h, neg_one_mul]
     rfl
 
+/-! ## 8. The twelve-star under the `p`-th power
+
+The coordinates of the twelve-star are `0`, `±1` and the golden ratio (`Icosahedral.qRaw`). The
+golden ratio is `(1 + √5)/2`, so its `p`-th power follows the Note half: it returns `φ` when the
+Note sign is `+1` and the mirror `1 − φ = σ(φ)` when it is `−1`. So the `p`-th power sends the
+star to itself or to the mirrored star, and which of the two is the Note sign alone. -/
+
+/-- Halving modulo an odd prime: `2u = p·z` gives `u = p·y`. -/
+private lemma eq_prime_mul_of_two_mul {R : Type*} [CommRing R] {p : ℕ} (hodd : p % 2 = 1)
+    {u z : R} (h : 2 * u = (p : R) * z) : ∃ y : R, u = (p : R) * y := by
+  obtain ⟨m, hm⟩ : ∃ m, p = 2 * m + 1 := ⟨p / 2, by omega⟩
+  have hp : (p : R) = 2 * (m : R) + 1 := by
+    rw [hm]
+    push_cast
+    ring
+  refine ⟨u - (m : R) * z, ?_⟩
+  calc u = (p : R) * u - (m : R) * (2 * u) := by rw [hp]; ring
+    _ = (p : R) * (u - (m : R) * z) := by rw [h]; ring
+
+/-- **The golden ratio under the `p`-th power.** `w² = w + 1` gives `w^p = w` up to a multiple of
+`p` when the Note sign is `+1`, and `w^p = 1 − w` (the mirror) when it is `−1`. Every prime is
+covered: at `p = 2` the Note sign is `−1` and `w² = (1 − w) + 2w`; at `p = 5` it is `0`. -/
+theorem golden_pow {R : Type*} [CommRing R] {w : R} (hw : w ^ 2 = w + 1) (p : ℕ)
+    [Fact p.Prime] :
+    (χ₅ (p : ℤ) = 1 → ∃ y : R, w ^ p = w + (p : R) * y) ∧
+      (χ₅ (p : ℤ) = -1 → ∃ y : R, w ^ p = (1 - w) + (p : R) * y) := by
+  have hp : p.Prime := Fact.out
+  by_cases h2 : p = 2
+  · subst h2
+    constructor
+    · intro h
+      exfalso
+      have hm : χ₅ ((2 : ℕ) : ℤ) = -1 := (note_sign 2).2.1.mpr (Or.inl rfl)
+      rw [hm] at h
+      norm_num at h
+    · intro _
+      refine ⟨w, ?_⟩
+      rw [hw]
+      push_cast
+      ring
+  · have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left h2
+    have hs : (2 * w - 1) ^ 2 = 5 := by
+      have h4 : (2 * w - 1) ^ 2 = 4 * w ^ 2 - 4 * w + 1 := by ring
+      rw [h4, hw]
+      ring
+    obtain ⟨y, hy⟩ := note_pow hs h2
+    obtain ⟨r, hr⟩ := exists_add_pow_prime_eq hp (1 : R) (2 * w - 1)
+    obtain ⟨c, hc⟩ := int_pow_prime p 2
+    have h2p : (2 : R) ^ p = 2 + (p : R) * (c : R) := by
+      exact_mod_cast congrArg (Int.cast : ℤ → R) hc
+    have hkey : 2 * w ^ p = 1 + ((χ₅ (p : ℤ) : ℤ) : R) * (2 * w - 1)
+        + (p : R) * (y + (2 * w - 1) * r - (c : R) * w ^ p) := by
+      have h1 : (2 * w) ^ p = (1 + (2 * w - 1)) ^ p := by
+        congr 1
+        ring
+      rw [mul_pow, hr, one_pow, hy, h2p] at h1
+      linear_combination h1
+    constructor
+    · intro h
+      rw [h] at hkey
+      push_cast at hkey
+      obtain ⟨y', hy'⟩ := eq_prime_mul_of_two_mul hodd (u := w ^ p - w)
+        (z := y + (2 * w - 1) * r - (c : R) * w ^ p) (by linear_combination hkey)
+      exact ⟨y', by linear_combination hy'⟩
+    · intro h
+      rw [h] at hkey
+      push_cast at hkey
+      obtain ⟨y', hy'⟩ := eq_prime_mul_of_two_mul hodd (u := w ^ p - (1 - w))
+        (z := y + (2 * w - 1) * r - (c : R) * w ^ p) (by linear_combination hkey)
+      exact ⟨y', by linear_combination hy'⟩
+
+/-- The `p`-th power of `a + b·w` (integers `a`, `b`; `w² = w + 1`) is `a + b·w` or `a + b·(1 − w)`
+up to a multiple of `p`, by the Note sign. -/
+private lemma golden_pair_pow {R : Type*} [CommRing R] {w : R} (hw : w ^ 2 = w + 1) (p : ℕ)
+    [Fact p.Prime] (a b : ℤ) :
+    (χ₅ (p : ℤ) = 1 →
+        ∃ y : R, ((a : R) + (b : R) * w) ^ p = ((a : R) + (b : R) * w) + (p : R) * y) ∧
+      (χ₅ (p : ℤ) = -1 →
+        ∃ y : R, ((a : R) + (b : R) * w) ^ p = ((a : R) + (b : R) * (1 - w)) + (p : R) * y) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨c₁, hc₁⟩ := int_pow_prime p a
+  obtain ⟨c₂, hc₂⟩ := int_pow_prime p b
+  have ha : (a : R) ^ p = (a : R) + (p : R) * (c₁ : R) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → R) hc₁
+  have hb : (b : R) ^ p = (b : R) + (p : R) * (c₂ : R) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → R) hc₂
+  obtain ⟨r, hr⟩ := exists_add_pow_prime_eq hp (a : R) ((b : R) * w)
+  obtain ⟨g1, g2⟩ := golden_pow hw p
+  constructor
+  · intro h
+    obtain ⟨y, hy⟩ := g1 h
+    refine ⟨(c₁ : R) + (b : R) * y + (c₂ : R) * w + (p : R) * (c₂ : R) * y
+      + (a : R) * ((b : R) * w) * r, ?_⟩
+    rw [hr, mul_pow, ha, hb, hy]
+    ring
+  · intro h
+    obtain ⟨y, hy⟩ := g2 h
+    refine ⟨(c₁ : R) + (b : R) * y + (c₂ : R) * (1 - w) + (p : R) * (c₂ : R) * y
+      + (a : R) * ((b : R) * w) * r, ?_⟩
+    rw [hr, mul_pow, ha, hb, hy]
+    ring
+
+open scoped QuadraticAlgebra in
+/-- **The judge of the Note half, on all of `ℤ[φ]`.** For every prime `p` and every `x` in
+`ℤ[φ]` (`Quadratic.Zphi`): when the Note sign is `+1` the `p`-th power is the identity up to
+multiples of `p`; when it is `−1` it is the mirror `σ = star`. -/
+theorem zphi_frobenius (p : ℕ) [Fact p.Prime] (x : Quadratic.Zphi) :
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi, x ^ p = x + (p : Quadratic.Zphi) * y) ∧
+      (χ₅ (p : ℤ) = -1 →
+        ∃ y : Quadratic.Zphi, x ^ p = star x + (p : Quadratic.Zphi) * y) := by
+  obtain ⟨a, b⟩ := x
+  have hω : (ω : Quadratic.Zphi) ^ 2 = ω + 1 := by
+    rw [sq, Quadratic.omega_sq_zphi]
+    ring
+  have hx : (⟨a, b⟩ : Quadratic.Zphi) = (a : Quadratic.Zphi) + (b : Quadratic.Zphi) * ω := by
+    ext <;> simp
+  have hsx : star (⟨a, b⟩ : Quadratic.Zphi) =
+      (a : Quadratic.Zphi) + (b : Quadratic.Zphi) * (1 - ω) := by
+    ext <;> simp
+  rw [hsx, hx]
+  exact golden_pair_pow hω p a b
+
+/-- **The twelve-star under the `p`-th power.** Every coordinate of the star (`Icosahedral.qRaw`,
+the raw `ℤ[φ]` coordinates of `±Qᵢ`) returns, up to multiples of `p`, to itself when the Note
+sign is `+1` and to its mirror `σ` when it is `−1`. The `p`-th power maps the star to the star or
+to the mirrored star, and which of the two is `χ₅(p)`, the Note half alone. -/
+theorem twelve_star_pow (p : ℕ) [Fact p.Prime] (i : Fin 6) (k : Fin 3) :
+    (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi,
+        Icosahedral.qRaw i k ^ p = Icosahedral.qRaw i k + (p : Quadratic.Zphi) * y) ∧
+      (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi,
+        Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y) :=
+  zphi_frobenius p (Icosahedral.qRaw i k)
+
 end ExistenceSystem.LengthJudgement
 
 end

@@ -244,12 +244,16 @@ def GoldenPowStatement : Prop :=
     (χ₅ (p : ℤ) = 1 → ∃ y : R, w ^ p = w + (p : R) * y) ∧
     (χ₅ (p : ℤ) = -1 → ∃ y : R, w ^ p = (1 - w) + (p : R) * y)
 
+example : GoldenPowStatement.{u} := fun _ _ _ hw p _ => golden_pow hw p
+
 /-- On all of `ℤ[φ]` the `p`-th power is the identity up to multiples of `p` when the Note sign
 is `+1`, and the mirror `σ = star` when it is `−1`. -/
 def ZphiFrobeniusStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (x : Quadratic.Zphi),
     (χ₅ (p : ℤ) = 1 → ∃ y : Quadratic.Zphi, x ^ p = x + (p : Quadratic.Zphi) * y) ∧
     (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi, x ^ p = star x + (p : Quadratic.Zphi) * y)
+
+example : ZphiFrobeniusStatement := fun p _ x => zphi_frobenius p x
 
 /-- The coordinates of the twelve-star: the `p`-th power returns the star when the Note sign is
 `+1` and the mirrored star when it is `−1`, up to multiples of `p`. -/
@@ -259,5 +263,7 @@ def TwelveStarPowStatement : Prop :=
       Icosahedral.qRaw i k ^ p = Icosahedral.qRaw i k + (p : Quadratic.Zphi) * y) ∧
     (χ₅ (p : ℤ) = -1 → ∃ y : Quadratic.Zphi,
       Icosahedral.qRaw i k ^ p = star (Icosahedral.qRaw i k) + (p : Quadratic.Zphi) * y)
+
+example : TwelveStarPowStatement := fun p _ i k => twelve_star_pow p i k
 
 end LengthJudgementSpec

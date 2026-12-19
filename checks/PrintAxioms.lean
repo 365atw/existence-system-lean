@@ -450,3 +450,6 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.thing_pow
 #print axioms ExistenceSystem.LengthJudgement.portal_note_pow
 #print axioms ExistenceSystem.LengthJudgement.frobenius_is_mirror
+#print axioms ExistenceSystem.LengthJudgement.golden_pow
+#print axioms ExistenceSystem.LengthJudgement.zphi_frobenius
+#print axioms ExistenceSystem.LengthJudgement.twelve_star_pow
