@@ -435,3 +435,13 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.on_C_iff
 #print axioms ExistenceSystem.LengthJudgement.two_short_of_agree
 #print axioms ExistenceSystem.LengthJudgement.one_long_of_disagree
+#print axioms ExistenceSystem.LengthJudgement.judgement_of_quadrant
+#print axioms ExistenceSystem.LengthJudgement.quadrant_cases
+#print axioms ExistenceSystem.LengthJudgement.quadrant_residues
+#print axioms ExistenceSystem.LengthJudgement.Judges.of_comp
+#print axioms ExistenceSystem.LengthJudgement.pair_judges
+#print axioms ExistenceSystem.LengthJudgement.note_alone
+#print axioms ExistenceSystem.LengthJudgement.portal_alone
+#print axioms ExistenceSystem.LengthJudgement.note_sign_alone
+#print axioms ExistenceSystem.LengthJudgement.portal_sign_alone
+#print axioms ExistenceSystem.LengthJudgement.judges_mod_twenty

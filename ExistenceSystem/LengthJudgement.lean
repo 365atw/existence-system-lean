@@ -242,6 +242,137 @@ theorem one_long_of_disagree {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠
     (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ ¬ ∃ I : Ideal (𝓞 K), Ideal.absNorm I = p :=
   inert_of_χ_neg ((agreement h2 h5).2.mpr h)
 
+/-! ## 3. The four quadrants
+
+A prime other than 2 and 5 has two signs, so it sits in one of four quadrants. The judgement is
+the product of the two signs: the *aligned* quadrants `(+,+)`, `(−,−)` are two short, the
+*crossed* quadrants `(+,−)`, `(−,+)` are one long. The eight residue classes mod 20 of step 21
+are these four quadrants, two classes in each. -/
+
+/-- The judgement is the product of the quadrant's two signs (`TheThing.χ_neg20_eq_mul`, read on
+the quadrant). -/
+theorem judgement_of_quadrant (n : ℤ) : χ_neg20 n = (quadrant n).1 * (quadrant n).2 :=
+  χ_neg20_eq_mul n
+
+/-- A prime other than 2 and 5 sits in exactly one of the four quadrants. -/
+theorem quadrant_cases {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5) :
+    quadrant p = (1, 1) ∨ quadrant p = (-1, 1) ∨ quadrant p = (-1, -1) ∨
+      quadrant p = (1, -1) := by
+  unfold quadrant
+  rcases portal_pm_one h2 with h4 | h4 <;> rcases note_pm_one h5 with hn | hn <;>
+    rw [h4, hn] <;> simp
+
+/-- **Eight classes, four quadrants.** Each quadrant is exactly two residue classes mod 20:
+`(+,+) = {1, 9}`, `(−,−) = {3, 7}`, `(+,−) = {13, 17}`, `(−,+) = {11, 19}`. -/
+theorem quadrant_residues (n : ℕ) :
+    (quadrant n = (1, 1) ↔ n % 20 = 1 ∨ n % 20 = 9) ∧
+      (quadrant n = (-1, -1) ↔ n % 20 = 3 ∨ n % 20 = 7) ∧
+      (quadrant n = (1, -1) ↔ n % 20 = 13 ∨ n % 20 = 17) ∧
+      (quadrant n = (-1, 1) ↔ n % 20 = 11 ∨ n % 20 = 19) := by
+  obtain ⟨p1, p3, -⟩ := portal_sign n
+  obtain ⟨n1, nm, -⟩ := note_sign n
+  simp only [quadrant, Prod.mk.injEq]
+  rw [p1, p3, n1, nm]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> constructor <;> intro h <;> omega
+
+/-! ## 4. Judging
+
+"Does it judge `χ_{−20}(p)` completely?" is asked of a reading of the prime. Neither half judges
+alone; the two together do. The witnesses are small: `3` and `13` look alike mod 5, `3` and `11`
+look alike mod 4, and `3` is two short while `11` and `13` are one long. -/
+
+/-- If something computed from a reading judges, the reading itself judges. Read the other way:
+nothing computed from a reading that does not judge can judge. -/
+theorem Judges.of_comp {α β : Type*} {J : ℕ → α} (g : α → β)
+    (h : Judges (fun p => g (J p))) : Judges J :=
+  fun p q hp hq hpq => h p q hp hq (congrArg g hpq)
+
+/-- **The pair judges.** The two signs together, the quadrant, judge every prime, the two
+ramified ones included. -/
+theorem pair_judges : Judges (fun p : ℕ => quadrant p) := by
+  intro p q _ _ h
+  have h' : quadrant (p : ℤ) = quadrant (q : ℤ) := h
+  rw [judgement_of_quadrant, judgement_of_quadrant, h']
+
+/-- `3` is two short: it sits in the quadrant `(−,−)`. -/
+private lemma judgement_three : χ_neg20 ((3 : ℕ) : ℤ) = 1 := by
+  rw [judgement_of_quadrant, ((quadrant_residues 3).2.1).mpr (Or.inl rfl)]
+  norm_num
+
+/-- `11` is one long: it sits in the quadrant `(−,+)`. -/
+private lemma judgement_eleven : χ_neg20 ((11 : ℕ) : ℤ) = -1 := by
+  rw [judgement_of_quadrant, ((quadrant_residues 11).2.2.2).mpr (Or.inl rfl)]
+  norm_num
+
+/-- `13` is one long: it sits in the quadrant `(+,−)`. -/
+private lemma judgement_thirteen : χ_neg20 ((13 : ℕ) : ℤ) = -1 := by
+  rw [judgement_of_quadrant, ((quadrant_residues 13).2.2.1).mpr (Or.inl rfl)]
+  norm_num
+
+/-- The residue mod 5 does not judge: `3` and `13` agree mod 5 and are judged differently. -/
+private lemma not_judges_mod_five : ¬ Judges (fun p : ℕ => (p : ZMod 5)) := by
+  intro h
+  have h3 := h 3 13 Nat.prime_three (by norm_num) (by decide)
+  rw [judgement_three, judgement_thirteen] at h3
+  norm_num at h3
+
+/-- **The Note half does not judge alone.** Nothing read from `p mod 5` judges. The splitting of
+`p` in `ℚ(√5)`, the field of the twelve-star, is read from `p mod 5`; so no reading of a prime
+through that field alone can render the judgement. -/
+theorem note_alone {α : Type*} (g : ZMod 5 → α) : ¬ Judges (fun p : ℕ => g (p : ZMod 5)) :=
+  fun h => not_judges_mod_five (Judges.of_comp g h)
+
+/-- The residue mod 4 does not judge: `3` and `11` agree mod 4 and are judged differently. -/
+private lemma not_judges_mod_four : ¬ Judges (fun p : ℕ => (p : ZMod 4)) := by
+  intro h
+  have h3 := h 3 11 Nat.prime_three (by norm_num) (by decide)
+  rw [judgement_three, judgement_eleven] at h3
+  norm_num at h3
+
+/-- **The Portal half does not judge alone.** Nothing read from `p mod 4` judges. -/
+theorem portal_alone {α : Type*} (g : ZMod 4 → α) : ¬ Judges (fun p : ℕ => g (p : ZMod 4)) :=
+  fun h => not_judges_mod_four (Judges.of_comp g h)
+
+/-- The Note sign `χ₅(p)` alone does not judge. -/
+theorem note_sign_alone : ¬ Judges (fun p : ℕ => χ₅ (p : ℤ)) := by
+  intro h
+  refine note_alone (fun a : ZMod 5 => χ₅ a) ?_
+  intro p q hp hq hpq
+  refine h p q hp hq ?_
+  show χ₅ ((p : ℤ) : ZMod 5) = χ₅ ((q : ℤ) : ZMod 5)
+  rw [Int.cast_natCast, Int.cast_natCast]
+  exact hpq
+
+/-- The Portal sign `χ_{−4}(p)` alone does not judge. -/
+theorem portal_sign_alone : ¬ Judges (fun p : ℕ => ZMod.χ₄ (p : ℤ)) := by
+  intro h
+  refine portal_alone (fun a : ZMod 4 => ZMod.χ₄ a) ?_
+  intro p q hp hq hpq
+  refine h p q hp hq ?_
+  show ZMod.χ₄ ((p : ℤ) : ZMod 4) = ZMod.χ₄ ((q : ℤ) : ZMod 4)
+  rw [Int.cast_natCast, Int.cast_natCast]
+  exact hpq
+
+/-- The judgement depends only on the residue mod 20. -/
+private lemma judgement_congr {m n : ℤ} (h : (20 : ℤ) ∣ m - n) : χ_neg20 m = χ_neg20 n := by
+  have hc : (m : ZMod (Nat.lcm 4 5)) = (n : ZMod (Nat.lcm 4 5)) := by
+    rw [ZMod.intCast_eq_intCast_iff_dvd_sub, χ_neg20_level]
+    have h' : (20 : ℤ) ∣ n - m := by
+      have := dvd_neg.mpr h
+      rwa [neg_sub] at this
+    exact_mod_cast h'
+  rw [hc]
+
+/-- `p mod 20` judges: the level of the judgement is 20, the product of the Portal's level 4 and
+the Note's level 5. -/
+theorem judges_mod_twenty : Judges (fun p : ℕ => (p : ZMod 20)) := by
+  intro p q _ _ h
+  have h' : (p : ZMod 20) = (q : ZMod 20) := h
+  apply judgement_congr
+  have hdvd := (ZMod.intCast_eq_intCast_iff_dvd_sub (q : ℤ) (p : ℤ) 20).mp
+    (by rw [Int.cast_natCast, Int.cast_natCast]; exact h'.symm)
+  exact_mod_cast hdvd
+
 end ExistenceSystem.LengthJudgement
 
 end

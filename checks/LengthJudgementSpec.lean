@@ -96,10 +96,14 @@ example : OneLongOfDisagreeStatement := fun _ _ h2 h5 h => one_long_of_disagree 
 def JudgementOfQuadrantStatement : Prop :=
   ∀ n : ℤ, χ_neg20 n = (quadrant n).1 * (quadrant n).2
 
+example : JudgementOfQuadrantStatement := judgement_of_quadrant
+
 /-- A prime other than 2 and 5 sits in exactly one of the four quadrants. -/
 def QuadrantCasesStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
     quadrant p = (1, 1) ∨ quadrant p = (-1, 1) ∨ quadrant p = (-1, -1) ∨ quadrant p = (1, -1)
+
+example : QuadrantCasesStatement := fun _ _ h2 h5 => quadrant_cases h2 h5
 
 /-- Each quadrant is two residue classes mod 20: eight classes, four quadrants. -/
 def QuadrantResiduesStatement : Prop :=
@@ -108,31 +112,52 @@ def QuadrantResiduesStatement : Prop :=
     (quadrant n = (1, -1) ↔ n % 20 = 13 ∨ n % 20 = 17) ∧
     (quadrant n = (-1, 1) ↔ n % 20 = 11 ∨ n % 20 = 19)
 
+example : QuadrantResiduesStatement := quadrant_residues
+
 /-! ## 4. Judging -/
+
+/-- If something computed from a reading judges, the reading itself judges. Read the other way:
+nothing computed from a reading that does not judge can judge. -/
+def JudgesOfCompStatement : Prop :=
+  ∀ (α β : Type u) (J : ℕ → α) (g : α → β), Judges (fun p => g (J p)) → Judges J
+
+example : JudgesOfCompStatement.{u} := fun _ _ _ g h => Judges.of_comp g h
 
 /-- The pair (Portal sign, Note sign) judges completely. -/
 def PairJudgesStatement : Prop :=
   Judges (fun p : ℕ => quadrant p)
 
+example : PairJudgesStatement := pair_judges
+
 /-- Nothing read from `p mod 5` judges. -/
 def NoteAloneStatement : Prop :=
   ∀ (α : Type u) (g : ZMod 5 → α), ¬ Judges (fun p : ℕ => g (p : ZMod 5))
+
+example : NoteAloneStatement.{u} := fun _ g => note_alone g
 
 /-- Nothing read from `p mod 4` judges. -/
 def PortalAloneStatement : Prop :=
   ∀ (α : Type u) (g : ZMod 4 → α), ¬ Judges (fun p : ℕ => g (p : ZMod 4))
 
+example : PortalAloneStatement.{u} := fun _ g => portal_alone g
+
 /-- The Note sign alone does not judge. -/
 def NoteSignAloneStatement : Prop :=
   ¬ Judges (fun p : ℕ => χ₅ (p : ℤ))
+
+example : NoteSignAloneStatement := note_sign_alone
 
 /-- The Portal sign alone does not judge. -/
 def PortalSignAloneStatement : Prop :=
   ¬ Judges (fun p : ℕ => ZMod.χ₄ (p : ℤ))
 
+example : PortalSignAloneStatement := portal_sign_alone
+
 /-- `p mod 20` judges. -/
 def ModTwentyJudgesStatement : Prop :=
   Judges (fun p : ℕ => (p : ZMod 20))
+
+example : ModTwentyJudgesStatement := judges_mod_twenty
 
 /-! ## 5. The judge is the `p`-th power -/
 
