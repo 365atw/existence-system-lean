@@ -445,3 +445,8 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.note_sign_alone
 #print axioms ExistenceSystem.LengthJudgement.portal_sign_alone
 #print axioms ExistenceSystem.LengthJudgement.judges_mod_twenty
+#print axioms ExistenceSystem.LengthJudgement.sqrt_pow_prime
+#print axioms ExistenceSystem.LengthJudgement.note_pow
+#print axioms ExistenceSystem.LengthJudgement.thing_pow
+#print axioms ExistenceSystem.LengthJudgement.portal_note_pow
+#print axioms ExistenceSystem.LengthJudgement.frobenius_is_mirror

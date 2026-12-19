@@ -373,6 +373,120 @@ theorem judges_mod_twenty : Judges (fun p : ℕ => (p : ZMod 20)) := by
     (by rw [Int.cast_natCast, Int.cast_natCast]; exact h'.symm)
   exact_mod_cast hdvd
 
+/-! ## 5. The judge is the `p`-th power
+
+Who renders the judgement? Raise a square root to the `p`-th power and it comes back as itself
+or as its mirror, up to a multiple of `p`. The sign it comes back with is the judgement. For the
+quarter turn `i` this is exact (`portal_pow`); for `√5` and `√−5` it holds modulo `p`. The laws
+are stated in any commutative ring that contains the root, so no new home is built for them. -/
+
+/-- **The engine.** A square root `x` of an integer `a`, raised to an odd prime power `p`, returns
+`(a/p)·x` up to a multiple of `p`: `x^p = (x²)^{(p−1)/2}·x` and Euler's criterion. -/
+theorem sqrt_pow_prime {R : Type*} [CommRing R] {a : ℤ} {x : R} (hx : x ^ 2 = (a : R))
+    {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) :
+    ∃ y : R, x ^ p = ((legendreSym p a : ℤ) : R) * x + (p : R) * y := by
+  have hp : p.Prime := Fact.out
+  have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left h2
+  have hdvd : (p : ℤ) ∣ a ^ (p / 2) - legendreSym p a :=
+    (ZMod.intCast_eq_intCast_iff_dvd_sub (legendreSym p a) (a ^ (p / 2)) p).mp
+      (by push_cast; exact legendreSym.eq_pow p a)
+  obtain ⟨c, hc⟩ := hdvd
+  have hcast : (a : R) ^ (p / 2) = ((legendreSym p a : ℤ) : R) + (p : R) * (c : R) := by
+    have h := congrArg (Int.cast : ℤ → R) (sub_eq_iff_eq_add'.mp hc)
+    push_cast at h
+    exact h
+  have hpow : x ^ p = (x ^ 2) ^ (p / 2) * x := by
+    rw [← pow_mul, ← pow_succ]
+    congr 1
+    omega
+  refine ⟨(c : R) * x, ?_⟩
+  rw [hpow, hx, hcast]
+  ring
+
+/-- **The Note half.** `s² = 5` gives `s^p = χ₅(p)·s` up to a multiple of `p`: the `p`-th power
+returns `√5` or its mirror `−√5`, and the sign is the Note sign. The step from `(5/p)` to
+`χ₅(p) = (p/5)` is quadratic reciprocity, free of sign because `5 ≡ 1 (mod 4)`. -/
+theorem note_pow {R : Type*} [CommRing R] {s : R} (hs : s ^ 2 = 5) {p : ℕ} [Fact p.Prime]
+    (h2 : p ≠ 2) : ∃ y : R, s ^ p = ((χ₅ (p : ℤ) : ℤ) : R) * s + (p : R) * y := by
+  have hrec : legendreSym p 5 = χ₅ (p : ℤ) := by
+    rw [χ₅_eq_legendre]
+    exact legendreSym.quadratic_reciprocity_one_mod_four (p := 5) (q := p) (by decide) h2
+  rw [← hrec]
+  exact sqrt_pow_prime (a := 5) (by rw [hs]; norm_num) h2
+
+/-- **THE THING.** `d² = −5` gives `d^p = χ_{−20}(p)·d` up to a multiple of `p`: the `p`-th power
+returns `√−5` or its mirror `−√−5`, and the sign is the length judgement itself. -/
+theorem thing_pow {R : Type*} [CommRing R] {d : R} (hd : d ^ 2 = -5) {p : ℕ} [Fact p.Prime]
+    (h2 : p ≠ 2) : ∃ y : R, d ^ p = ((χ_neg20 (p : ℤ) : ℤ) : R) * d + (p : R) * y := by
+  rw [χ_neg20_eq_legendre_negFive h2]
+  exact sqrt_pow_prime (a := -5) (by rw [hd]; norm_num) h2
+
+/-- **The two halves together.** `√−5 = i·√5`. With `i² = −1` and `s² = 5` in one ring, the power
+of `i·s` is the power of `i` (exact, the Portal sign) times the power of `s` (modulo `p`, the Note
+sign): the judgement of the product is the product of the judgements. Proved from the two halves
+alone, without the Legendre symbol of `−5`. -/
+theorem portal_note_pow {R : Type*} [CommRing R] {i s : R} (hi : i ^ 2 = -1) (hs : s ^ 2 = 5)
+    {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) :
+    ∃ y : R, (i * s) ^ p =
+      ((ZMod.χ₄ (p : ℤ) * χ₅ (p : ℤ) : ℤ) : R) * (i * s) + (p : R) * y := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨y, hy⟩ := note_pow hs h2
+  refine ⟨((ZMod.χ₄ (p : ℤ) : ℤ) : R) * i * y, ?_⟩
+  rw [mul_pow, portal_pow hi (hp.odd_of_ne_two h2), hy]
+  push_cast
+  ring
+
+/-- Fermat for integers: `n^p = n` up to a multiple of `p`. -/
+private lemma int_pow_prime (p : ℕ) [Fact p.Prime] (n : ℤ) : ∃ c : ℤ, n ^ p = n + (p : ℤ) * c := by
+  have hdvd : (p : ℤ) ∣ n ^ p - n :=
+    (ZMod.intCast_eq_intCast_iff_dvd_sub n (n ^ p) p).mp
+      (by push_cast; exact (ZMod.pow_card _).symm)
+  obtain ⟨c, hc⟩ := hdvd
+  exact ⟨c, sub_eq_iff_eq_add'.mp hc⟩
+
+/-- An integer of THE THING is `a + b·√−5`. -/
+private lemma pair_eq (a b : ℤ) : pairO a b = (a : 𝓞 K) + (b : 𝓞 K) * δO := by
+  have h : (a : 𝓞 K) + (b : 𝓞 K) * δO = pairO (a + b * 0) (0 + b * 1) := by
+    rw [← pair_add, ← pair_smul, ← δO_eq_pair, pairO_int]
+  rw [h]
+  simp
+
+/-- The `p`-th power of `a + b·√−5` is `a + χ_{−20}(p)·b·√−5` up to a multiple of `p`. -/
+private lemma pair_pow_prime {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (a b : ℤ) :
+    ∃ y : 𝓞 K, pairO a b ^ p = pairO a (χ_neg20 (p : ℤ) * b) + (p : 𝓞 K) * y := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨c₁, hc₁⟩ := int_pow_prime p a
+  obtain ⟨c₂, hc₂⟩ := int_pow_prime p b
+  obtain ⟨y₀, hy₀⟩ := thing_pow (R := 𝓞 K) δO_sq h2
+  obtain ⟨r, hr⟩ := exists_add_pow_prime_eq hp (a : 𝓞 K) ((b : 𝓞 K) * δO)
+  have ha : (a : 𝓞 K) ^ p = (a : 𝓞 K) + (p : 𝓞 K) * (c₁ : 𝓞 K) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → 𝓞 K) hc₁
+  have hb : (b : 𝓞 K) ^ p = (b : 𝓞 K) + (p : 𝓞 K) * (c₂ : 𝓞 K) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → 𝓞 K) hc₂
+  refine ⟨(c₁ : 𝓞 K) + (b : 𝓞 K) * y₀ + (c₂ : 𝓞 K) * ((χ_neg20 (p : ℤ) : ℤ) : 𝓞 K) * δO
+    + (p : 𝓞 K) * (c₂ : 𝓞 K) * y₀ + (a : 𝓞 K) * ((b : 𝓞 K) * δO) * r, ?_⟩
+  rw [pair_eq, pair_eq, hr, mul_pow, ha, hb, hy₀]
+  push_cast
+  ring
+
+/-- **The judge is the `p`-th power; the verdict is "itself or its mirror".** On all of THE
+THING's ring of integers, for an odd prime `p`: when the judgement is `+1` (two short) the `p`-th
+power is the identity up to multiples of `p`; when it is `−1` (one long) it is the mirror
+`conjO : a + b√−5 ↦ a − b√−5`. -/
+theorem frobenius_is_mirror {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (x : 𝓞 K) :
+    (χ_neg20 (p : ℤ) = 1 → ∃ y : 𝓞 K, x ^ p = x + (p : 𝓞 K) * y) ∧
+      (χ_neg20 (p : ℤ) = -1 → ∃ y : 𝓞 K, x ^ p = conjO x + (p : 𝓞 K) * y) := by
+  obtain ⟨y, hy⟩ := pair_pow_prime h2 (intA x) (intB x)
+  rw [← coe_eq_pair x] at hy
+  constructor
+  · intro h
+    refine ⟨y, ?_⟩
+    rw [hy, h, one_mul, ← coe_eq_pair x]
+  · intro h
+    refine ⟨y, ?_⟩
+    rw [hy, h, neg_one_mul]
+    rfl
+
 end ExistenceSystem.LengthJudgement
 
 end

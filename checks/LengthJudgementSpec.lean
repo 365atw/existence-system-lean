@@ -161,21 +161,37 @@ example : ModTwentyJudgesStatement := judges_mod_twenty
 
 /-! ## 5. The judge is the `p`-th power -/
 
+/-- The engine of the section: a square root of an integer `a`, raised to an odd prime power,
+returns itself times the Legendre symbol `(a/p)`, up to a multiple of `p`. -/
+def SqrtPowStatement : Prop :=
+  ∀ (R : Type u) [CommRing R] (a : ℤ) (x : R), x ^ 2 = (a : R) →
+    ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
+      ∃ y : R, x ^ p = ((legendreSym p a : ℤ) : R) * x + (p : R) * y
+
+example : SqrtPowStatement.{u} := fun _ _ _ _ hx _ _ h2 => sqrt_pow_prime hx h2
+
 /-- The Note half: `s² = 5` gives `s^p = χ₅(p)·s` up to a multiple of `p`. -/
 def NotePowStatement : Prop :=
   ∀ (R : Type u) [CommRing R] (s : R), s ^ 2 = 5 → ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
     ∃ y : R, s ^ p = ((χ₅ (p : ℤ) : ℤ) : R) * s + (p : R) * y
+
+example : NotePowStatement.{u} := fun _ _ _ hs _ _ h2 => note_pow hs h2
 
 /-- THE THING: `d² = −5` gives `d^p = χ_{−20}(p)·d` up to a multiple of `p`. -/
 def ThingPowStatement : Prop :=
   ∀ (R : Type u) [CommRing R] (d : R), d ^ 2 = -5 → ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
     ∃ y : R, d ^ p = ((χ_neg20 (p : ℤ) : ℤ) : R) * d + (p : R) * y
 
-/-- The house: with `i² = −1` and `s² = 5`, the power of `i·s` carries the product of the halves. -/
-def HousePowStatement : Prop :=
+example : ThingPowStatement.{u} := fun _ _ _ hd _ _ h2 => thing_pow hd h2
+
+/-- The two halves together: with `i² = −1` and `s² = 5`, the power of `i·s` carries the product
+of the Portal sign and the Note sign. -/
+def PortalNotePowStatement : Prop :=
   ∀ (R : Type u) [CommRing R] (i s : R), i ^ 2 = -1 → s ^ 2 = 5 →
     ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 →
       ∃ y : R, (i * s) ^ p = ((ZMod.χ₄ (p : ℤ) * χ₅ (p : ℤ) : ℤ) : R) * (i * s) + (p : R) * y
+
+example : PortalNotePowStatement.{u} := fun _ _ _ _ hi hs _ _ h2 => portal_note_pow hi hs h2
 
 /-- In THE THING's ring of integers the `p`-th power is the identity up to multiples of `p`
 when the judgement is two short, and the mirror `conjO` when it is one long. -/
@@ -183,6 +199,8 @@ def FrobeniusIsMirrorStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∀ x : 𝓞 K,
     (χ_neg20 (p : ℤ) = 1 → ∃ y : 𝓞 K, x ^ p = x + (p : 𝓞 K) * y) ∧
     (χ_neg20 (p : ℤ) = -1 → ∃ y : 𝓞 K, x ^ p = conjO x + (p : 𝓞 K) * y)
+
+example : FrobeniusIsMirrorStatement := fun _ _ h2 x => frobenius_is_mirror h2 x
 
 /-! ## 6. The quadrant also reads the class -/
 
