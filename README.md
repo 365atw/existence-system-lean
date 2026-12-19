@@ -347,3 +347,42 @@ It claims no RH and proves no RH; the summit chain is untouched.
   `countsAgree_iff_stripZeroFree` is fully proved. The functional-equation symmetry gives `N(T)` but is
   blind to on/off-line (off-line zeros come in line-symmetric pairs that count identically), so this face
   is the lock, not a lever — recorded in prose, not graded.
+
+## The length judgement by halves (`ExistenceSystem/LengthJudgement.lean`)
+
+All mathematics: Kari A Light. This is step 22 on the working record's thread of the mirrored 12: the
+`χ_{−4}` (Portal) half of the length judgement, and which readings of a prime judge `χ_{−20}(p)`
+completely. Nothing in the module is about the zeros of a zeta function.
+
+`χ_{−20} = χ_{−4} · χ₅` (`TheThing.χ_neg20_eq_mul`) and the splitting law (`Summit.splitting_of_χ`) are
+imported, not rebuilt. Two interfaces carry the step: `quadrant n` is the pair (Portal sign, Note sign),
+and `Judges J` says that two primes the reading `J` cannot tell apart receive the same `χ_{−20}`. Every
+statement is written once as a `Prop` in `checks/LengthJudgementSpec.lean` and proved in the module, with
+no `sorry`, `admit`, or new axiom:
+
+- The Portal half. `portal_pow`: `i^n = χ_{−4}(n)·i` for odd `n`, exact, in any commutative ring with
+  `i² = −1`. `portal_sign`, `note_sign`: the two signs read from `n mod 4` and `n mod 5`.
+  `portal_one_long_iff`, `portal_two_short_iff`: the Portal's own judgement in `ℤ[i]`
+- The agreement law. `agreement`: two short exactly when the two signs are equal, one long exactly when
+  they are opposite. `on_C_iff`: `χ_{−20}(p) = 0` exactly at `2` and `5`
+- The four quadrants. `quadrant_residues`: `(+,+) = {1, 9}`, `(−,−) = {3, 7}`, `(+,−) = {13, 17}`,
+  `(−,+) = {11, 19}` mod 20
+- Judging. `pair_judges`: the pair judges. `note_alone`, `portal_alone`: nothing read from `p mod 5`
+  judges (`3` and `13`), and nothing read from `p mod 4` judges (`3` and `11`). `judges_mod_twenty`
+- The judge is the `p`-th power, `p` an odd prime. `sqrt_pow_prime`: a square root of an integer `a`
+  returns as `(a/p)` times itself, up to a multiple of `p`. `note_pow`, `thing_pow`, `portal_note_pow`
+  are its faces. `frobenius_is_mirror`: on `𝓞 K` the `p`-th power is the identity (two short) or the
+  mirror `conjO` (one long), up to multiples of `p`
+- The twelve-star. `golden_pow`, `zphi_frobenius`, `twelve_star_pow`: the `p`-th power returns each
+  coordinate of `Icosahedral.qRaw` to itself or to its mirror `σ`, by the Note sign alone
+- The four perfect ideals as moduli. `perfect_ideal_level`: an ideal of `ℤ[φ]` of norm `3,928,320` holds
+  no rational integer but multiples of `20`. `perfect_ideals_judge`: `p` modulo each of KL16's four
+  ideals judges. `perfect_ideals_integers`: all four hold exactly the multiples of `81,840`
+- The class. `quadrant_judges_class`, `quadrant_reads_form`: `(+,+)` exactly when `p = x² + 5y²`, `(−,−)`
+  exactly when `p = 2x² + 2xy + 3y²`. `principal_iff_quadrant`, `ideal_norm_form`
+
+Not encoded, no verdict: her 12 as she sees it; any placement of the four perfect ideals at the four sign
+quadrants; the field `ℚ(i, √5)`; the operator whose spectrum is the zeros. KL16's `SplittingData` stays
+the borrowed hypothesis it is there. The reading choices are in the module header.
+
+Check: `lake env lean checks/LengthJudgementSpec.lean`.
