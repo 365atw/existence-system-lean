@@ -457,3 +457,7 @@ depending on an `open` scope.
 #print axioms ExistenceSystem.LengthJudgement.judges_of_level
 #print axioms ExistenceSystem.LengthJudgement.perfect_ideals_judge
 #print axioms ExistenceSystem.LengthJudgement.perfect_ideals_integers
+#print axioms ExistenceSystem.LengthJudgement.quadrant_of_principal
+#print axioms ExistenceSystem.LengthJudgement.quadrant_of_nonprincipal
+#print axioms ExistenceSystem.LengthJudgement.ideal_norm_form
+#print axioms ExistenceSystem.LengthJudgement.quadrant_judges_class

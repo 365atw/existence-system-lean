@@ -749,6 +749,136 @@ theorem perfect_ideals_integers (sd : KL16.SplittingData) (k : ℤ) :
     key (KL16.a₃_norm sd) (const_mem_base_mul sd sd.p11_norm sd.q31_norm),
     key (KL16.a₄_norm sd) (const_mem_base_mul sd sd.q11_norm sd.p31_norm)⟩
 
+/-! ## 8. The quadrant also reads the class
+
+The product of the two signs is the length judgement. The pair itself says more. THE THING has
+class number 2, so a two-short prime has its two short ideals either both principal
+(`p = x² + 5y²`) or both in the class of `𝔭₂` (`2p = x² + 5y²`). Which of the two is told by
+which aligned quadrant `p` sits in: `(+,+)` or `(−,−)`. -/
+
+/-- A square of an integer is `0`, `1` or `4` modulo `8`. -/
+private lemma int_sq_mod_eight (x : ℤ) : x ^ 2 % 8 = 0 ∨ x ^ 2 % 8 = 1 ∨ x ^ 2 % 8 = 4 := by
+  have h : x % 8 = 0 ∨ x % 8 = 1 ∨ x % 8 = 2 ∨ x % 8 = 3 ∨ x % 8 = 4 ∨ x % 8 = 5 ∨
+      x % 8 = 6 ∨ x % 8 = 7 := by omega
+  rcases h with h | h | h | h | h | h | h | h <;> simp [pow_two, Int.mul_emod, h]
+
+/-- A square of an integer is `0`, `1` or `4` modulo `5`. -/
+private lemma int_sq_mod_five (x : ℤ) : x ^ 2 % 5 = 0 ∨ x ^ 2 % 5 = 1 ∨ x ^ 2 % 5 = 4 := by
+  have h : x % 5 = 0 ∨ x % 5 = 1 ∨ x % 5 = 2 ∨ x % 5 = 3 ∨ x % 5 = 4 := by omega
+  rcases h with h | h | h | h | h <;> simp [pow_two, Int.mul_emod, h]
+
+/-- A prime other than `5` is not a multiple of `5`. -/
+private lemma prime_mod_five_ne_zero {p : ℕ} [Fact p.Prime] (h5 : p ≠ 5) : p % 5 ≠ 0 := fun h =>
+  h5 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five Fact.out).mp (Nat.dvd_of_mod_eq_zero h)).symm
+
+/-- **`p = x² + 5y²` puts `p` in the quadrant `(+,+)`.** Modulo 4 an odd `x² + y²` is `1`;
+modulo 5 it is the nonzero square `x²`. -/
+theorem quadrant_of_principal {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5) {x y : ℤ}
+    (h : (p : ℤ) = x ^ 2 + 5 * y ^ 2) : quadrant p = (1, 1) := by
+  have hp : p.Prime := Fact.out
+  rw [(quadrant_residues p).1]
+  have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left h2
+  have h0 := prime_mod_five_ne_zero h5
+  have hx8 := int_sq_mod_eight x
+  have hy8 := int_sq_mod_eight y
+  have hx5 := int_sq_mod_five x
+  omega
+
+/-- **`2p = x² + 5y²` puts `p` in the quadrant `(−,−)`.** Modulo 8, `x² + 5y²` is twice an odd
+number only as `1 + 5 = 6`, so `p ≡ 3 (mod 4)`; modulo 5, `2p` is the nonzero square `x²`, so
+`p ≡ 2` or `3`. -/
+theorem quadrant_of_nonprincipal {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5) {x y : ℤ}
+    (h : 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2) : quadrant p = (-1, -1) := by
+  have hp : p.Prime := Fact.out
+  rw [(quadrant_residues p).2.1]
+  have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left h2
+  have h0 := prime_mod_five_ne_zero h5
+  have hx8 := int_sq_mod_eight x
+  have hy8 := int_sq_mod_eight y
+  have hx5 := int_sq_mod_five x
+  omega
+
+open scoped nonZeroDivisors in
+/-- A principal ideal of THE THING has norm `a² + 5b²`. -/
+private lemma norm_form_of_principal {I : Ideal (𝓞 K)} (h : I.IsPrincipal) :
+    ∃ a b : ℤ, (Ideal.absNorm I : ℤ) = a ^ 2 + 5 * b ^ 2 := by
+  obtain ⟨α, hα⟩ := Submodule.IsPrincipal.principal (S := I)
+  refine ⟨intA α, intB α, ?_⟩
+  have hn : Ideal.absNorm I = (Algebra.norm ℤ α).natAbs := by
+    rw [hα, Ideal.absNorm_span_singleton]
+  have hform := intNorm_pair (intA α) (intB α)
+  rw [← coe_eq_pair α] at hform
+  rw [hn, Int.natCast_natAbs, abs_of_nonneg (norm_nonneg α), hform]
+
+open scoped nonZeroDivisors in
+/-- Class number two: a nonzero ideal is principal, or becomes principal times `𝔭₂`. -/
+private lemma principal_or_mul_p₂ {I : Ideal (𝓞 K)} (hI : I ∈ (Ideal (𝓞 K))⁰) :
+    I.IsPrincipal ∨ (I * p₂).IsPrincipal := by
+  rcases class_eq_one_or_p₂ (ClassGroup.mk0 ⟨I, hI⟩) with h | h
+  · exact Or.inl ((ClassGroup.mk0_eq_one_iff hI).mp h)
+  · right
+    have hmem : I * p₂ ∈ (Ideal (𝓞 K))⁰ := mul_mem hI p₂_mem
+    apply (ClassGroup.mk0_eq_one_iff hmem).mp
+    have heq : (⟨I * p₂, hmem⟩ : (Ideal (𝓞 K))⁰) = ⟨I, hI⟩ * ⟨p₂, p₂_mem⟩ := rfl
+    rw [heq, map_mul, h, ← pow_two, p₂_class_sq]
+
+/-- **Class number two, read on norms.** For every nonzero ideal of THE THING, its norm `N` or
+`2N` is of the form `a² + 5b²`: the ideal is principal, or it becomes principal after
+multiplying by `𝔭₂`, the ideal of norm 2. Rests on `TheThing.class_eq_one_or_p₂`. -/
+theorem ideal_norm_form (I : Ideal (𝓞 K)) (hI : I ≠ ⊥) :
+    (∃ a b : ℤ, (Ideal.absNorm I : ℤ) = a ^ 2 + 5 * b ^ 2) ∨
+      (∃ a b : ℤ, 2 * (Ideal.absNorm I : ℤ) = a ^ 2 + 5 * b ^ 2) := by
+  have hmem := Ideal.absNorm_ne_zero_iff_mem_nonZeroDivisors.mp
+    (mt Ideal.absNorm_eq_zero_iff.mp hI)
+  rcases principal_or_mul_p₂ hmem with h | h
+  · exact Or.inl (norm_form_of_principal h)
+  · right
+    obtain ⟨a, b, hab⟩ := norm_form_of_principal h
+    refine ⟨a, b, ?_⟩
+    rw [← hab, map_mul, absNorm_p₂]
+    push_cast
+    ring
+
+/-- A two-short prime is `x² + 5y²` or has its double of that form: apply `ideal_norm_form` to
+one of its two short ideals. -/
+private lemma form_of_two_short {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = 1) :
+    (∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∨
+      (∃ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨𝔮, -, -, -, -, hN, -, -⟩ := split_of_χ_one hχ
+  have hne : 𝔮 ≠ ⊥ := by
+    intro h
+    rw [h, Ideal.absNorm_bot] at hN
+    exact hp.ne_zero hN.symm
+  have h := ideal_norm_form 𝔮 hne
+  rwa [hN] at h
+
+/-- **The quadrant judges the class.** For a prime `p ≠ 2, 5`: `p` sits in the quadrant `(+,+)`
+exactly when `p = x² + 5y²` (its short ideals are principal), and in the quadrant `(−,−)` exactly
+when `2p = x² + 5y²` (its short ideals are in the class of `𝔭₂`). The product of the two signs
+reads the length; the pair reads the class as well. -/
+theorem quadrant_judges_class {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠ 5) :
+    (quadrant p = (1, 1) ↔ ∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∧
+      (quadrant p = (-1, -1) ↔ ∃ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2) := by
+  refine ⟨⟨fun hq => ?_, fun ⟨x, y, hxy⟩ => quadrant_of_principal h2 h5 hxy⟩,
+    ⟨fun hq => ?_, fun ⟨x, y, hxy⟩ => quadrant_of_nonprincipal h2 h5 hxy⟩⟩
+  · have hχ : χ_neg20 (p : ℤ) = 1 := by
+      rw [judgement_of_quadrant, hq]
+      norm_num
+    rcases form_of_two_short hχ with h | ⟨x, y, hxy⟩
+    · exact h
+    · have hq' := quadrant_of_nonprincipal h2 h5 hxy
+      rw [hq] at hq'
+      exact absurd hq' (by decide)
+  · have hχ : χ_neg20 (p : ℤ) = 1 := by
+      rw [judgement_of_quadrant, hq]
+      norm_num
+    rcases form_of_two_short hχ with ⟨x, y, hxy⟩ | h
+    · have hq' := quadrant_of_principal h2 h5 hxy
+      rw [hq] at hq'
+      exact absurd hq' (by decide)
+    · exact h
+
 end ExistenceSystem.LengthJudgement
 
 end

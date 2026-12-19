@@ -209,10 +209,24 @@ def QuadrantOfPrincipalStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ∀ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2 →
     quadrant p = (1, 1)
 
+example : QuadrantOfPrincipalStatement := fun _ _ h2 h5 _ _ h => quadrant_of_principal h2 h5 h
+
 /-- `2p = x² + 5y²` puts `p` in the quadrant `(−,−)`. -/
 def QuadrantOfNonprincipalStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 → ∀ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2 →
     quadrant p = (-1, -1)
+
+example : QuadrantOfNonprincipalStatement :=
+  fun _ _ h2 h5 _ _ h => quadrant_of_nonprincipal h2 h5 h
+
+/-- Class number two, read on norms: for every nonzero ideal of THE THING, its norm `N` or `2N`
+is of the form `a² + 5b²`. -/
+def IdealNormFormStatement : Prop :=
+  ∀ I : Ideal (𝓞 K), I ≠ ⊥ →
+    (∃ a b : ℤ, (Ideal.absNorm I : ℤ) = a ^ 2 + 5 * b ^ 2) ∨
+    (∃ a b : ℤ, 2 * (Ideal.absNorm I : ℤ) = a ^ 2 + 5 * b ^ 2)
+
+example : IdealNormFormStatement := fun I hI => ideal_norm_form I hI
 
 /-- The quadrant judges the class: `(+,+)` is exactly `p = x² + 5y²`, and `(−,−)` is exactly
 `2p = x² + 5y²`. -/
@@ -220,6 +234,8 @@ def QuadrantJudgesClassStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p ≠ 5 →
     (quadrant p = (1, 1) ↔ ∃ x y : ℤ, (p : ℤ) = x ^ 2 + 5 * y ^ 2) ∧
     (quadrant p = (-1, -1) ↔ ∃ x y : ℤ, 2 * (p : ℤ) = x ^ 2 + 5 * y ^ 2)
+
+example : QuadrantJudgesClassStatement := fun _ _ h2 h5 => quadrant_judges_class h2 h5
 
 /-! ## 7. The four perfect ideals as moduli -/
 
