@@ -102,7 +102,8 @@ on ℂ ∖ {1} (`continuation_unique`). The functional equations reflect nontriv
 by s ↦ 1 − s. Nonvanishing for Re s ≥ 1 leaves the strip 1/2 < Re s < 1.
 `stripZeroFree_iff` gives the equivalence with `RiemannHypothesis ∧ dirichletZeroLine`.
 The final section relates the earlier `Frontier` formulation to this condition.
-Its half-plane identity is already a theorem.
+Construct and unpack `Frontier` with just `riemann` and `dirichlet`. For `h : Frontier`,
+`h.half` still works through the theorem `Frontier.half`.
 
 Along 1/2 + it the real coordinate is constant (`alphaForced`), its derivative is zero
 and the imaginary coordinate is unbounded (`noTerminatingOmega`).
