@@ -1,96 +1,26 @@
 module
 
-/-
-KL4 — The never-closing identification (§4.7), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS. All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L92 (front-matter list form), verbatim:
-"**KL4 — The never-closing identification.** *Irrational-never-lands*, *helix-never-closes* and
-*five-fold-never-tiles* are **one** structure, not three: they are the single statement that the
-icosahedral star admits no integer relation. *Proved as one statement in §4.7.*"
-
-Note L683 (lead-in, §4.7), verbatim:
-"The proof used irrationality exactly once, and everything turns on it. Lemma 1 says the star admits
-no integer relation. That is *the same* statement as the crystallographic restriction forbidding
-five-fold periodic order (§2.2), which is *the same* statement as 2cos(2π/5)=1/φ being irrational."
-
-Note L685 (Theorem, the joint label KL4, KL6), verbatim:
-"**Theorem (The never-closing identification, the No-Pinning Theorem, KL4, KL6).** Physical-space
-closure lifts to six-dimensional closure only because the star is rationally independent. That
-independence is exactly what makes five-fold symmetry non-crystallographic, and exactly what makes
-the phason phase cancel out of every term of J. **The never-closing and the zero cost are one
-theorem.**"
-
-Note L687, verbatim:
-"The irrational that never lands on a whole number, the helix that never closes, and the five-fold
-symmetry that never tiles are not three facts with a family resemblance. They are one fact stated
-three times — and the free energy that cannot see the phason is the fourth face of it."
-
-Note L689 (the mechanism stated precisely), verbatim:
-"**The mechanism stated precisely: two arithmetic facts, each doing its own job.** *Irrationality*
-supplies the **injectivity**. It is the hypothesis of Lemma 1 and it is what empties the kernel: the
-star admits no integer relation, π_∥ has no kernel on ℒ, and no closure on this rung can be a false
-one. *Quadratic algebraicity* supplies the **space in which the cancellation happens at all**. φ is a
-totally real quadratic integer, and the second embedding of ℤ[φ] — the Galois conjugate σ(φ)=1−φ —
-is exactly what produces Q_i^⊥, hence E_⊥, hence the lift to ℤ⁶ … Lemma 1's proof uses both in one
-line and in this order: σ carries ∑ n_iQ_i=0 to ∑ n_iQ_i^⊥=0 — that is the algebraicity — and only
-then does the isomorphism π_∥⊕π_⊥ force n=0."
-
-Note L691 (the discriminator), verbatim:
-"**The discriminator.** Replace φ by a transcendental winding. Every part of the never-closing
-survives untouched: the ratio still lands on no whole number, the helix still never closes, and no
-periodic lattice admits the symmetry. The lift dies. There is no Galois conjugate, hence no E_⊥, no
-ℤ⁶ parent, no cut-and-project, no inflation — and therefore no six-dimensional closure for a
-perpendicular phase to cancel into. Never-closing is shared by *every* irrational; the Ascent is the
-property of being algebraic of degree two. **The phason is exactly free because φ is irrational**."
-
-Reading choices and scope (map `data/lean-scope-b/G2.md`, KL4, §4.7, l.348–406; report.md layer 5):
-
-* This is a **leaf**: the two arithmetic facts of L689 are each already a merged theorem, imported
-  from `main` and **reused, not rebuilt** (leaves-first).
-  - **Arithmetic fact 1 — "irrationality supplies the injectivity."** "The star admits no integer
-    relation, π_∥ has no kernel on ℒ" is `KL20.no_integer_relation` (engine: `embedPhi_injective`,
-    φ irrational). The never-closing itself — "the ratio lands on no whole number" (L691) — is here
-    the abstract `NeverCloses`/`neverCloses_iff_irrational`: a real winding admits no nontrivial
-    integer relation iff it is irrational. L683's "2cos(2π/5)=1/φ being irrational" is the concrete
-    face (`two_cos_eq_inv_goldenRatio`, `irrational_two_cos_two_pi_div_five`).
-  - **Arithmetic fact 2 — "quadratic algebraicity supplies the space."** The Galois conjugate
-    σ(φ)=1−φ that "produces Q_i^⊥, hence E_⊥, hence the lift to ℤ⁶" is `embedPsi` in `Quadratic`;
-    the σ-transfer step is `KL20.sigma_transfer`. Here the *lift as such* is `AdmitsLift`: a winding
-    is a root of a monic integer quadratic together with a distinct second root — its conjugate.
-  - **The zero-cost half** — "the phason phase cancels out of every term of J" — is `KL6.no_pinning`.
-
-* **The discriminator (L691) is the genuinely new content.** `discriminator` exhibits a transcendental
-  winding (a Liouville number) that never-closes yet admits no lift: "Never-closing is shared by
-  *every* irrational; the Ascent is the property of being algebraic of degree two." `goldenRatio`
-  sits on both sides (`goldenRatio_neverCloses_and_admitsLift`), which is why "the never-closing and
-  the zero cost are one theorem" *at φ* — `never_closing_and_zero_cost` delivers both halves (KL20,
-  KL6) from the one engine for every admissible term.
-
-Not formalisable as written (map G2.md §5, her own markings quoted, no verdict on her work):
-* "**one** structure, not three", "*the same* statement", "one fact stated three times", "the fourth
-  face of it", "**The never-closing and the zero cost are one theorem.**" (L92, L685, L687) — these
-  are identifications *at the level of reading*. In Lean every proved proposition is logically
-  equivalent to every other, so "the same statement" carries no formal content beyond the separate
-  implications; what is stated here is each implication with its hypothesis exposed. A fact about
-  formal logic, not about her text. `never_closing_and_zero_cost` therefore packages the two halves
-  as a conjunction riding the one engine, not as a fabricated logical identity.
-* *helix-never-closes* (L92, L687, L691) — no helix is defined in §4.7; a formal statement would need
-  the helix defined. Carried as prose.
-* **Borrowed, hers to cite, not claimed (G1 rows U10, U11; G2 §5).** The crystallographic restriction
-  — "[9] (A8), *Used in §2.2 and §4.7*" — would need A8 (finite-order integer matrices, cyclotomic
-  degree), **not** Mathlib's `IsCrystallographic`; out of scope here (hundreds of lines, report.md).
-  Hurwitz's approximation theorem — A5, "*Used in §1.5*" — "φ's extremal irrationality" (L687); also
-  borrowed. Neither is rebuilt; the link to them is recorded as prose.
-* The body label carries two numbers (KL4, KL6); KL6's own body theorem is at L661. Recorded as
-  layout.
--/
 public import Mathlib
 public import ExistenceSystem.KL20
 public import ExistenceSystem.KL6
+
+/-!
+# KL4. Irrationality and quadratic lifts
+
+A real number admits no nontrivial integer relation with 1 exactly when it is irrational,
+but this need not give a pair of conjugate quadratic roots.
+
+* `neverCloses_iff_irrational` proves the equivalence.
+* `AdmitsLift` asks for two distinct real roots of a common monic integer quadratic.
+  `discriminator` gives a Liouville number with no such lift.
+  `goldenRatio_neverCloses_and_admitsLift` shows that φ has both properties.
+* `never_closing_and_zero_cost` combines the star's integer independence (KL20) with
+  invariance under uniform perpendicular shifts (KL6) for a term with index sum zero.
+
+The crystallographic restriction and Hurwitz's approximation theorem are outside this result.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -169,12 +99,12 @@ theorem two_cos_neverCloses : NeverCloses (2 * Real.cos (2 * π / 5)) :=
 
 "*Quadratic algebraicity* supplies the **space** … the Galois conjugate σ(φ)=1−φ is exactly what
 produces Q_i^⊥, hence E_⊥, hence the lift to ℤ⁶" (L689). "The Ascent is the property of being
-algebraic of degree two" (L691). A winding **admits the lift** when it is a root of a monic integer
-quadratic together with a distinct second root — its conjugate (`embedPsi` in `Quadratic`). -/
+algebraic of degree two" (L691). The definition below
+asks for distinct roots without imposing irreducibility. -/
 
-/-- Note L689, L691: the **Ascent / the lift**. A winding `x` *admits the lift* when it and a distinct
-`y` are the two roots of one monic integer quadratic `t² = b t + c` — `y` the Galois conjugate that
-the second embedding of `ℤ[φ]` realises as `E_⊥`. -/
+/-- The lift in the Note (L689, L691) requires a second real root `y ≠ x` of
+the same monic integer quadratic `t² = b t + c`. Reducible quadratics are allowed.
+For the golden ratio the second root is its Galois conjugate. -/
 def AdmitsLift (x : ℝ) : Prop :=
   ∃ (b c : ℤ) (y : ℝ), y ≠ x ∧ x ^ 2 = (b : ℝ) * x + (c : ℝ) ∧ y ^ 2 = (b : ℝ) * y + (c : ℝ)
 
@@ -213,21 +143,11 @@ the never-closing and the zero cost are one theorem at φ. -/
 theorem goldenRatio_neverCloses_and_admitsLift : NeverCloses φ ∧ AdmitsLift φ :=
   ⟨goldenRatio_neverCloses, goldenRatio_admitsLift⟩
 
-/-! ## KL4 — the never-closing and the zero cost are one theorem (Note L685, the joint label KL4, KL6)
+/-! ## Integer independence and shift invariance (Note L685) -/
 
-Her "*the same* statement" / "one theorem" (L92, L685, L687) carries no formal content beyond the
-separate implications (G2.md §5); so the two halves are packaged as a conjunction, both delivered for
-every admissible term from the one engine — KL20 (no integer relation) and KL6 (phason flatness). -/
-
-/-- **KL4, KL6 — the never-closing identification (Note L685).** For every admissible term
-(reciprocal indices closing in ℤ⁶, `∑ c = 0`), from the one engine — φ irrational, quadratically
-algebraic — follow together:
-
-* **the never-closing** — the star admits no integer relation (`KL20.no_integer_relation`:
-  π_∥ has no kernel on ℒ); and
-* **the zero cost** — the term is strictly phason-flat, `J(w+w₀)=J(w)` (`KL6.no_pinning`).
-
-"The never-closing and the zero cost are one theorem." -/
+/-- "The never-closing and the zero cost are one theorem." (Note L685)
+The first conjunct is the injectivity result of KL20. The second uses the zero index sum
+to show that the given term stays constant under every perpendicular shift (KL6). -/
 theorem never_closing_and_zero_cost {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (h : ∑ m, c m = 0) (A : ℂ) :
     (∀ n : Fin 6 → ℤ, piParallel (fun i => (n i : ℝ)) = 0 → n = 0)
       ∧ (∀ w₀, KL6.phasonTerm c A w₀ = A) :=

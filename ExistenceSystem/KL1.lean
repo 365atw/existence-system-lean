@@ -1,19 +1,22 @@
 module
 
-/-
-KL1 — the per-dimension uniqueness result, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Only the mathematics is formalised: for every integer `n ≥ 2`, `f(x) = x^n - x - 1` has exactly one
-positive real root and it lies in `(1,2)`; with `rₙ` that root, `rₙ₊₁ < rₙ`, the roots are bounded
-below by 1, and `rₙ → 1`; `φ = r₂` is the planar face and the plastic number `ρ = r₃` the spatial
-face. The prose on Note L86 after that mathematical sentence is not encoded. The picture in §1.2
-is not encoded.
--/
 public import Mathlib
+
+/-!
+# KL1. One positive root in each degree
+
+For every integer `n ≥ 2`, the equation `xⁿ = x + 1` has exactly one positive real root `r n`.
+
+* `exists_root_Ioo` places a root in `(1, 2)`. The bound on sign variations gives
+  `existsUnique_pos_root`.
+* `r_succ_lt` and `tendsto_r` show that the roots decrease strictly to 1.
+* `planar_face` identifies `r 2` with the golden ratio. The plastic number `ρ` is
+  defined as `r 3`, and `rho_unique` characterizes it by its cubic.
+
+The geometric picture in §1.2 of the Note lies outside these claims.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

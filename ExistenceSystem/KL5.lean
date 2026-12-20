@@ -1,45 +1,22 @@
 module
 
-/-
-KL5 — the Two-Shell Theorem, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L94 (front matter), her statement verbatim:
-  "KL5 — The Two-Shell Theorem (two-shell necessity). The twelve-fold icosahedral star
-   contains no closed triad at all; hence a single-shell functional has no cubic invariant,
-   no first-order transition, and no phase dependence to be flat in. Triads exist only as
-   short + short = long, across two shells, and the two second-shell sub-shells stand in
-   ratio exactly φ. The two-shell structure is forced, not chosen. Proved in §4.3; verified
-   exhaustively, Appendix A items 2, 3, 4."
-
-Note L562 (§4.3), the proof: "Three vectors of equal length sum to zero only if their
-pairwise cosines are all −1/2. The icosahedral star offers only ±1/√5 = ±0.4472… and −1
-(antipodes). Hence:" — L564: "Over all C(12,3)=220 triples of the twelve vectors ±Qᵢ, the
-number satisfying Qₐ+Q_b+Q_c=0 is zero."
-
-Note L570 (§4.3, Forcing 2 / the shell ratio): "|Qᵢ ± Qⱼ|² = 2 ± 2/√5,
-  |q_>|/|q_<| = √((2+2/√5)/(2−2/√5)) = √((√5+1)/(√5−1)) = √((3+√5)/2) = φ exactly."
-Note L584: "Triads exist only as short + short = long, across the two shells."
-
-What is formalised here is the geometry that is hers and is a theorem: no closed triad in the
-twelve-star (App. A item 2), the second-shell ratio φ (App. A item 3, Forcing 2), and that the
-long leg of a mixed closure is a second-shell vector, not a first-shell unit (App. A item 4).
-
-What is NOT encoded, by her own markings:
-  • "a cubic invariant forces a first-order transition" is borrowed — A10 (Alexander–McTague
-    [21–25]), "used in §4.3 and §4.5", "Established, cited, never claimed". The words
-    "cubic invariant", "first-order transition" and "phase dependence" name physics objects the
-    Note does not define formally, so they are prose here, not Lean (cf. KL3).
-  • Her search sentence (L566) — "no paper … has assembled this object by hand … That is a
-    search result, not a theorem" — is, by her own words, not a theorem.
-
-This module leverages the shared star module `ExistenceSystem.Icosahedral` (the twelve-vector
-star over ℤ[φ], `Qᵢ·Qⱼ = ±1/√5`). No star data is given a second home here.
--/
 public import ExistenceSystem.Icosahedral
+
+/-!
+# KL5. The Two-Shell Theorem
+
+No three distinct vectors among the twelve `±Qᵢ` sum to zero, and the two second-shell
+lengths have ratio φ.
+
+* `no_closed_triad` excludes the inner product `−1/2` required for a closed triple.
+* `secondShell_sq_add` and `secondShell_sq_sub` give squared lengths `2 ± 2/√5`
+  for distinct indices. `shell_ratio` evaluates the ratio of their square roots.
+* `mixed_triad_long_not_unit` excludes unit length for the sum of two distinct `Qᵢ`.
+
+These are the geometric statements in §4.3 of the Note. No transition law is formalized.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -105,9 +82,9 @@ theorem starVec_dot_ne_neg_half (s t : Bool) (i j : Fin 6) (h : (s, i) ≠ (t, j
 
 /-! ## No closed triad in the twelve-star (App. A item 2) -/
 
-/-- Note L562–L564 (KL5, the Two-Shell Theorem, item 2): no three distinct vectors of the
-twelve-fold star sum to zero. Her proof: three unit vectors summing to zero force every
-pairwise cosine to be −1/2, which the star never offers. -/
+/-- "The twelve-fold icosahedral star contains no closed triad at all" (Note L94).
+Three distinct unit vectors summing to zero would have pairwise inner products `−1/2`.
+The star excludes this value (L562–L564). -/
 theorem no_closed_triad (s₁ s₂ s₃ : Bool) (i₁ i₂ i₃ : Fin 6)
     (h12 : (s₁, i₁) ≠ (s₂, i₂)) (_h13 : (s₁, i₁) ≠ (s₃, i₃)) (_h23 : (s₂, i₂) ≠ (s₃, i₃)) :
     starVec s₁ i₁ + starVec s₂ i₂ + starVec s₃ i₃ ≠ 0 := by
@@ -181,9 +158,8 @@ theorem shell_ratio : Real.sqrt (2 + 2 / √5) / Real.sqrt (2 - 2 / √5) = φ :
 
 /-! ## Triads exist only across two shells (App. A item 4) -/
 
-/-- Note L584 (short + short = long): the closing vector of a mixed triad, `−(Qᵢ + Qⱼ)`, is a
-*second-shell* vector — its squared length is `2 ± 2/√5 ≠ 1` — so it is not a first-shell unit
-vector. A genuine triad therefore cannot live inside one shell. -/
+/-- For distinct indices the sum `Qᵢ + Qⱼ` has squared length `2 ± 2/√5`.
+The closing vector of this mixed triad therefore lies outside the unit shell (Note L584). -/
 theorem mixed_triad_long_not_unit (i j : Fin 6) (hij : i ≠ j) :
     dotProduct (Q i + Q j) (Q i + Q j) ≠ 1 := by
   rw [secondShell_sq_add i j hij]

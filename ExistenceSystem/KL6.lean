@@ -1,89 +1,26 @@
 module
 
-/-
-KL6 — The No-Pinning Theorem (phason flatness, §4.6), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS. All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L96 (front-matter list form), verbatim:
-"J is identically independent of the uniform phason — J(w+w₀)=J(w) for every w₀∈E_⊥, hence every
-derivative in w vanishes identically, at every order, amplitude and temperature — because every
-admissible term is indexed by a ℤ⁶ closure and the irrationality of φ lifts every physical closure
-to a six-dimensional one. **The phason is exactly free because φ is irrational** — with the
-irrationality supplying the injectivity and the quadratic algebraicity of φ supplying the conjugate
-embedding E_⊥ into which the closure lifts. *Proved in §4.6–§4.7; verified, Appendix A item 6.*
-*Rests on the Star Independence Lemma (KL20), the Closure Transfer Lemma (KL21) and the
-Admissibility Lemma (KL22).*"
-
-Note L661 (Theorem, the No-Pinning Theorem, KL6, body), verbatim:
-"Apply a uniform phason shift w ↦ w+w₀, w₀∈E_⊥ constant. Then n_i ↦ n_i e^{iQ_i^⊥·w₀} and
-m_a ↦ m_a e^{iS_a^⊥·w₀}. Term by term:
- 1. **Quadratic** a₁∑|n_i|², a₂∑|m_a|²: moduli are untouched by pure phase factors. **Unchanged.**
- 2. **All quartics** b₁…b₅: built from |n_i|² and |m_a|² only. **Unchanged.**
- 3. **Mixed cubic** C∑_{T₁}(n_i n_j m_a^* + c.c.): acquires exp[i(Q_i^⊥+Q_j^⊥−S_a^⊥)·w₀]. By the
-    Closure Transfer Lemma, (i,j,a)∈T₁ means Q_i+Q_j−S_a=0 in E_∥, hence the same relation holds in
-    E_⊥ — for all 60 signed mixed triads, residual exactly 0. Factor = e^{i0}=1. **Unchanged.**
- 4. **Pure cubic** C'∑_{T₂}(m_a m_b m_c + c.c.): acquires exp[i(S_a^⊥+S_b^⊥+S_c^⊥)·w₀]=1 by the
-    same corollary — for all 20 signed triads per sub-shell, maximum residual 1.6×10⁻¹⁶. **Unchanged.**
- 5. **Elastic sector.** f_el contains only *gradients* of w. For constant w₀, ∂_k w₀=0: every phason
-    term **and the K₃ phonon–phason coupling** vanish identically. **Unchanged.**"
-
-Note L669 (boxed), verbatim:
-"J(w+w₀)=J(w) ⟹ ∂J/∂w|_uniform ≡ 0, ∂^k J/∂w^k|_uniform ≡ 0 ∀k≥1."
-
-Note L675 (the calculation in one line), verbatim:
-"∂J₃/∂w = 2C ∑_T η₁η₂η₃ sin(Θ_T)·π_⊥(∑_{G∈T} G) = ∑_T(···)·π_⊥(0) = 0."
-Note L677: "Every summand carries the **zero vector** as its coefficient — *before* any evaluation of
-sin(·), *before* any stationarity condition, *before* any temperature is chosen."
-
-Reading choices and scope (map `data/lean-scope-b/G2.md`, KL6, §4.6–§4.7, l.269–345):
-
-* This is the **π_⊥ adapter** of the one character-action **seam** KL22 built on the π_∥ side: "a
-  character action on a weight-graded polynomial ring; invariant iff weight 0", with the phonon
-  translation (weight π_∥, KL22) and the phason shift (weight π_⊥, here) as its two adapters (map §2,
-  the architecture note). The deep step is **reused, not rebuilt**: `KL22.phase_trivial_iff`
-  (e^{ik·u}=1 ∀u ⟺ k=0) is fully general in the wavevector and serves both sides; the π_⊥ arithmetic
-  is KL21's `no_integer_relation_perp`. Nothing of KL20–KL22 is rebuilt here.
-
-* **The carrier is KL22's.** A *term* is a monomial `∏_m n_{G_m}` carried by a finite family
-  `c : Fin M → (Fin 6 → ℤ)` of reciprocal indices (each `G_m ∈ ℒ = A(ℤ⁶)`, named by its integer
-  coordinates upstairs; a conjugate amplitude `n_G^*` is the index `-G`; "any order" is any `M`).
-  Both shells' amplitudes `n_i` and `m_a` are indices of this one carrier, so items 3 and 4 are one
-  statement over all signed triads. The Note's `J` itself (its amplitude variables, whether "any
-  order" is every degree or a power series) is U28/G4 and is **not built here**, exactly as in KL22.
-
-* The phason shift acts on an amplitude by `n_G ↦ n_G e^{iπ_⊥(G)·w₀}` (`ampPhasePerp`), the π_⊥
-  mirror of `KL22.ampPhase`; the monomial's acquired factor is the product (`monoPhasePerp`), which
-  `monoPhasePerp_eq` collapses to `exp[iπ_⊥(∑_m G_m)·w₀]`. **Items 1–2** ("moduli untouched by pure
-  phase factors") are `ampPhasePerp_norm` (`‖e^{ix·I}‖=1`). **Items 3–4** are
-  `admissible_phason_invariant` / `phason_invariant_iff_closure`: the factor is 1 for every `w₀` iff
-  the indices close in ℤ⁶ — the perpendicular closure dragged along by the physical one (KL21).
-  **Item 5** ("for constant w₀, ∂_k w₀=0") is `uniform_shift_grad_zero` / `elastic_uniform_invariant`:
-  a uniform shift leaves every gradient of `w`, hence `f_el`, untouched. The **boxed derivative
-  corollary** (L669) is `no_pinning_fderiv` / `no_pinning_iteratedFDeriv`: `w₀ ↦ (admissible term)`
-  is strictly constant (`phasonTerm_const`, J(w+w₀)=J(w)), so every Fréchet derivative of order `≥ 1`
-  vanishes. The **one-line calculation** (L675, L677) is `perp_coefficient_zero` / `summand_zero`:
-  each summand carries `π_⊥(∑G)=π_⊥(0)=0` as its coefficient, before any `sin(·)`.
-
-Not encoded (map G2.md §5, her own markings quoted, no verdict on her work):
-* "It therefore survives … **beyond mean field** (it is a Ward identity of a continuous symmetry)"
-  (L679) — a statement about a statistical field theory the Note does not set up; nothing in the Note
-  defines the measure or the fluctuation theory it would hold in.
-* "*verified, Appendix A item 6*" — a finite numerical census (A.2/A.4), corroboration at finitely
-  many closures; the general statement rests on KL20–KL22.
-* **Borrowed, hers-marked (I-088, protection paragraph L679).** "w is the Goldstone coordinate of the
-  broken E_⊥ translational symmetry, by Goldstone's theorem [26,27,28,29] (A11). … The
-  phason-as-Goldstone fact is theirs and is not claimed here; what is constructed here is the
-  functional in which it becomes a term-by-term identity indexed by ℤ⁶ closure." (L679). Prior
-  uniform-phason flatness: Zeyher & Finger, PRL 49, 1833 (1982) [61], "Established, cited, never
-  claimed". The protection reading — "symmetry, not fine-tuning" — is her interpretation of the same
-  identity, not a further proposition; it is recorded here, not graded.
--/
 public import Mathlib
 public import ExistenceSystem.KL21
 public import ExistenceSystem.KL22
+
+/-!
+# KL6. The No-Pinning Theorem
+
+A monomial acquires phase 1 under every uniform phason shift exactly when its reciprocal
+indices sum to zero in ℤ⁶.
+
+* `monoPhasePerp_eq` writes the product phase using the sum of perpendicular projections.
+* `phason_invariant_iff_closure` uses KL21 to pass from perpendicular closure to integer closure.
+* `no_pinning` takes a closing tuple of indices and a fixed amplitude. It proves that
+  the shifted term is constant and every positive-order derivative vanishes.
+* `elastic_uniform_invariant` handles the gradient of a field after a constant shift.
+
+These statements concern individual terms and gradients. They do not model fluctuations
+of an entire physical system.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -171,7 +108,7 @@ theorem admissible_phason_invariant {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (h
 
 /-- **KL6, items 3–4 (the full equivalence).** A monomial term `∏_m n_{G_m}` is invariant under
 *every* uniform phason shift `w ↦ w+w₀`, `w₀ ∈ E_⊥`, iff its reciprocal indices close exactly in ℤ⁶.
-The π_⊥ mirror of `KL22.admissible_iff_closure`: one character-action seam, the phason adapter. -/
+For parallel shifts see `KL22.admissible_iff_closure`. -/
 theorem phason_invariant_iff_closure {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) :
     (∀ w₀ : Fin 3 → ℝ, monoPhasePerp c w₀ = 1) ↔ (∑ m, c m) = 0 := by
   constructor
@@ -252,17 +189,11 @@ theorem summand_zero {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (h : (∑ m, c m)
 
 /-! ## KL6 — The No-Pinning Theorem (Note L661–671, the boxed statement) -/
 
-/-- **KL6 — The No-Pinning Theorem (Note L661–671).** For an admissible term — reciprocal indices
-closing exactly in ℤ⁶ (`∑_m G_m = 0`), which by KL22 is *every* term `J` may contain at any order —
-and every uniform phason shift `w₀ ∈ E_⊥`:
-
-* `J(w+w₀)=J(w)`: the term is strictly unchanged (first component);
-* hence `∂J/∂w|_uniform ≡ 0` (second component) and `∂^k J/∂w^k|_uniform ≡ 0` for every `k ≥ 1`
-  (third component) — "every derivative in w vanishes identically, at every order, amplitude and
-  temperature".
-
-The phason moves every wave's phase (`ampPhasePerp`) and moves no energy: the perpendicular closure
-is dragged along by the physical one (KL21), so the acquired factor is exactly 1. -/
+/-- The No-Pinning Theorem (Note L661–L671). For a term with amplitude `A` and
+index sum zero, the perpendicular phase cancels by KL21. The term therefore has
+constant value `A`. Its first derivative and all iterated derivatives of positive
+order vanish. This is the termwise meaning of "every derivative in w vanishes
+identically, at every order, amplitude and temperature". -/
 theorem no_pinning {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (h : (∑ m, c m) = 0) (A : ℂ) :
     (∀ w₀, phasonTerm c A w₀ = A) ∧
       (∀ w₀, fderiv ℝ (phasonTerm c A) w₀ = 0) ∧

@@ -1,38 +1,23 @@
 module
 
-/-
-KL27 — The Exact and Free Theorem, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS (§7.3).
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Her statement (list form L138; body L1048): "**The same two faces give a Lucas number when added and a
-Fibonacci number when subtracted.** `σ` is self-adjoint for the trace form and of order two, so it is an
-orthogonal reflection: one reflection, two eigenspaces, eigenvalues `+1` and `-1` and nothing else. The two
-faces of every coil split between them. **The `+1` side is the fold**, `x+σ(x)`, a whole number: the Lucas
-number `L_{3k}`. **The `-1` side is the trace-zero line**, where §7.3 confines `δ`: `√5` times the Fibonacci
-number `F_{3k}`."
-
-Reading choices (quoting the Lean map `data/lean-scope-b/G6.md`, KL27 points 2 and 5):
-
-* "The two faces of every coil" are the ledger's pair (2026-08-20) **A = φ³ᵏ**, **B = σ(φ)³ᵏ**; the map
-  records this is the pair "matching KL27's wording" (fold `L_{3k}`, difference `+√5·F_{3k}`), as opposed to
-  B.3's signed pair. The faces' Lucas/Fibonacci values are formalised **over ℝ** (`fold_eq_lucas`,
-  `diff_eq_sqrt5_fib`), the lighter of the map's two routes ("over ℝ through the two embeddings and
-  `Real.coe_fib_eq`"). `σ(φ) = ψ = Real.goldenConj`.
-* The reflection content — "`σ` is self-adjoint for the trace form and of order two … eigenvalues `+1` and
-  `-1` and nothing else … the `+1` side is the fold … the `-1` side is the trace-zero line" — is formalised
-  in her field `ℚ(√5)`, carried by `QuadraticAlgebra ℚ 1 1` with `σ = star` (map, "B-Q5"/"B-TR"). This is
-  the exact formal content the map assigns to the clause "Exactness and freedom … are the two eigenvalues of
-  one reflection"; the words *exogenous* and *freedom* "have no Lean counterpart" (map, KL27 point 5) and are
-  not encoded, nor is the choice between the two readings of "`δ` reads `√5·F_{3k}`" (map, 6b).
-
-"Rests on KL15 and KL18" is carried as stated (map, KL27 point 3: "the eigenspace and fold/difference
-identities use nothing from KL15 or KL18 beyond the shared objects").
--/
 public import ExistenceSystem.Quadratic
 public import ExistenceSystem.KL18
+
+/-!
+# KL27. The Exact and Free Theorem
+
+Conjugation on ℚ(√5) splits the field into the rational scalars and the trace-zero line.
+
+* `fold_eq_lucas` and `diff_eq_sqrt5_fib` give the sum and difference of the two real
+  powers `φ^(3k)` and `(1 − φ)^(3k)` as `L_(3k)` and `√5 F_(3k)`.
+* `traceForm_self_adjoint` gives self-adjointness for the trace form.
+* `reflection_decomposition` splits a field element into its symmetric and antisymmetric
+  parts. `fixed_iff_scalar` and `antifixed_iff_trace_zero` identify the two eigenspaces.
+
+The first calculation is over ℝ. The reflection statements use `Quadratic.K` over ℚ.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -44,7 +29,7 @@ namespace ExistenceSystem.KL27
 
 /-! ## Part A — the two faces: a Lucas number added, a Fibonacci number subtracted
 
-Note L138/L1048. The faces are `φ^{3k}` and `σ(φ)^{3k} = ψ^{3k}` (the ledger's pair A = φ³ᵏ, B = σ(φ)³ᵏ). -/
+Note L138/L1048. The faces are `φ^{3k}` and `σ(φ)^{3k} = ψ^{3k}`. -/
 
 /-- Note L1048: the fold of the two faces is "a whole number `L_{3k}`" — reuses KL18's Lucas identity. -/
 theorem fold_eq_lucas (k : ℕ) : φ ^ (3 * k) + ψ ^ (3 * k) = (KL18.lucas (3 * k) : ℝ) :=
@@ -61,7 +46,7 @@ theorem diff_eq_sqrt5_fib (k : ℕ) :
 /-! ## Part B — one reflection, two eigenspaces, `+1` and `-1`
 
 Her field `ℚ(√5)` is `QuadraticAlgebra ℚ 1 1` (the algebra `ω² = 1 + ω`, so `ω = φ`); `σ = star`
-(`star ω = 1 - ω = σ(φ)`); the trace form is `(x, y) ↦ trace (x·y)` (map, "B-Q5"/"B-TR"). -/
+(`star ω = 1 - ω = σ(φ)`); the trace form is `(x, y) ↦ trace (x·y)`. -/
 
 /-- Her field `ℚ(√5)`, carried by `QuadraticAlgebra ℚ 1 1`. One `Fact` instance, in
 `ExistenceSystem.Quadratic`, makes this a field. -/

@@ -1,17 +1,13 @@
 import ExistenceSystem.LengthJudgement
 
 /-!
-Spec for `ExistenceSystem.LengthJudgement` — the length judgement by halves
-(RH Dance T4, step 22: the Portal half and the four quadrants). All mathematics: Kari A Light.
+# Statements of the length judgement by halves
 
-This file is the ledger of the step. Every statement of the step is written here once, as a
-named `Prop` ending in `Statement`. A statement written here is STATED. A statement followed
-by an `example` that closes it from the module is PROVED: the `example` does not elaborate
-until the module proves the theorem it names, and that failure is the check each proof
-starts from. A statement with no `example` is STATED and not proved. Every statement below
-carries its `example`.
+All mathematics: Kari A Light.
 
-Run: `lake env lean checks/LengthJudgementSpec.lean`. Exit 0 means every `example` closes.
+Each `Prop` gives the statement to read and the following `example` checks that the
+corresponding theorem in `ExistenceSystem.LengthJudgement` has the required type.
+Run `lake env lean checks/LengthJudgementSpec.lean` to check them together.
 
 The statements are grouped as the module is: the Portal half, the agreement law, the four
 quadrants, judging, the `p`-th power, the twelve-star, the four perfect ideals, the class.

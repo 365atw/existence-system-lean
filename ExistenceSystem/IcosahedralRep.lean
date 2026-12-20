@@ -8,7 +8,7 @@ Note L510–L514: "Y ≅ A₅ has exactly two inequivalent real three-dimensiona
 Γ₃ = (3, φ, 1−φ, 0, −1), Γ₃' = (3, 1−φ, φ, 0, −1)."
 
 The isomorphism `Y ≅ A₅` and the action of `Y` on `ℤ⁶` are named in the Note and not
-constructed there (map, §6a U21). This module records the character values she writes,
+constructed there. This module records the character values she writes,
 the interchange by σ, and the character inner products. It does not build the sixty
 matrices.
 -/

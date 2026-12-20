@@ -1,64 +1,24 @@
 module
 
-/-
-KL16 — THE FOUR PERFECT IDEALS OF ℤ[φ], from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light, except the perfect-ideal definition, which is borrowed and marked.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines); line numbers below refer to it.
-Her §2.4 statement, quoted verbatim in `four_perfect_ideals` below.
-
-Her words (Note L385, §2.4, quoted exactly):
-  "Theorem (The four perfect ideals of ℤ[φ], KL16). Exhaustive to norm 10¹⁰, there are exactly
-   four perfect ideals in ℤ[φ]. All four have N(𝔞)=3,928,320, and they form two σ-orbits of length
-   two. σ moves every one of them; not one is fixed."
-
-Definition (Note L383, §2.4, Hausman and Shapiro [53]; NOT claimed here):
-  "For an ideal 𝔞 of ℤ[φ] write Σ(𝔞)=∑_{𝔟∣𝔞} N(𝔟) and I(𝔞)=Σ(𝔞)/N(𝔞). An ideal with
-   Σ(𝔞)=2N(𝔞) is a *perfect ideal*." (Hausman, Shapiro, Comm. Pure Appl. Math. 29 (1976), 323–341.)
-
-The four, as she records them (Note L389):
-  𝔞₁=(2)⁴(3)(√5)𝔭₁₁𝔭₃₁,  𝔞₂=(2)⁴(3)(√5)p̄₁₁p̄₃₁,
-  𝔞₃=(2)⁴(3)(√5)𝔭₁₁p̄₃₁,  𝔞₄=(2)⁴(3)(√5)p̄₁₁𝔭₃₁.
-  Aligned: σ:𝔞₁↔𝔞₂. Crossed: σ:𝔞₃↔𝔞₄. (Note L396.)
-  N = 4⁴·9·5·11·31 = 3,928,320, Σ = 341·10·6·12·32 = 7,856,640, I = 2 exactly (Note L398).
-
-The mechanism (Note L402): "It closes because 2¹⁰−1=1023=3·11·31, and 11 and 31 both split in ℤ[φ]
-  since both are ≡1 (mod 5). Σ((2)⁴)=(4⁵−1)/3=341=11·31; taking one prime above each asymmetrically
-  is what breaks the σ-symmetry and produces the orbit of two."
-
-The classical perfect numbers do not lift (Note L404): "6, 28, 496 and 8128 all have abundancy index
-  ≠2 in this ring, because 2, 3 and 7 are inert." See `classical_perfect_numbers_do_not_lift`.
-
-## What is proved here, and what is a displayed hypothesis — the reading, per the captain's ruling.
-
-The captain's ruling (a): work over Mathlib's ring of integers `𝓞` of ℚ(√5) — which Mathlib carries as
-a Dedekind domain — not over `QuadraticAlgebra ℤ 1 1` (the shared `ExistenceSystem.Quadratic` carrier,
-which Mathlib does not know as a Dedekind domain). So `K = ℚ(√5)` is built here as `AdjoinRoot (X²−X−1)`
-(root `φ`), and `𝓞 K = ℤ[φ]`; `σ` is its Galois conjugation `φ ↦ 1−φ`.
-
-* PROVED, gap-free, over `𝓞 K`:
-  - the Hausman–Shapiro divisor-sum `Σ = sigmaIdeal` (`§1`), its value on a prime power
-    (`sigmaIdeal_prime_pow`, the geometric sum) and its multiplicativity on coprime ideals
-    (`sigmaIdeal_mul_coprime`) — this is the arithmetic engine;
-  - each of the four explicit ideals is perfect (`four_perfect_ideals`), with `N(𝔞ᵢ)=3,928,320`;
-  - the two σ-orbits of length two: σ swaps within each pair, none is fixed, the four are distinct
-    (`sigma_orbits`);
-  - the classical perfect numbers 6, 28, 496, 8128 do not lift (`classical_perfect_numbers_do_not_lift`).
-
-* DISPLAYED HYPOTHESIS (borrowed number theory, not claimed): the structure `SplittingData` bundles the
-  Kummer–Dedekind splitting of the rational primes in ℤ[φ] — that 2, 3, 7, 127 are inert, 5 ramifies,
-  and 11, 31 split into distinct conjugate primes, with their ideal norms, and that σ swaps the split
-  conjugates. These are the factorisations the Note states (L402); Mathlib does not hand them to us, and
-  the elementary route needs the indefinite norm form `a²+ab−b²` and Kummer–Dedekind, so they are carried
-  as named inputs, exactly the house convention for content from outside. Everything above is proved FROM
-  this structure, gap-free, with no `sorry`/`admit`/axiom.
-
-* THE FRONTIER (Note L385/L412): "exactly four / exhaustive to 10¹⁰." Her Note gives NO search procedure
-  ("No theorem asserts that more exist", L412). This is the unproven frontier `ExhaustiveToBound` — a
-  `Prop`-valued hypothesis, clearly labelled, NEVER a `sorry`/axiom. Exhibiting and proving the four,
-  with exhaustiveness as a named hypothesis, is the deliverable (the 10¹⁰ search is deferred work).
--/
 public import Mathlib
+
+/-!
+# KL16. Four perfect ideals in ℤ[φ]
+
+Given the prime factorisations in `SplittingData`, four ideals of norm 3,928,320 are perfect
+and form two conjugate pairs.
+
+* `sigmaIdeal_prime_pow` and `sigmaIdeal_mul_coprime` compute the divisor sum in `𝓞 K`.
+* `four_perfect_ideals` chooses one prime above 11 and one above 31 in each of four ways.
+  `sigma_orbits` proves pairwise distinctness and describes conjugation.
+* `classical_perfect_numbers_do_not_lift` rules out the principal ideals of 6, 28, 496 and 8128.
+
+These last three results assume `SplittingData`. The module does not construct it.
+`KL16_four_perfect_ideals` also assumes `ExhaustiveToBound sd (10 ^ 10)` for the
+exhaustiveness clause of the Note, §2.4. No search up to that bound is formalized.
+
+All mathematics: Kari A Light. The definition of a perfect ideal is due to Hausman and Shapiro [53].
+-/
 
 @[expose] public section
 
@@ -339,14 +299,14 @@ lemma sigmaIdeal_mul_coprime {I J : Ideal (𝓞 K)} (hI : I ≠ ⊥) (hJ : J ≠
   intro b _
   rw [map_mul]
 
-/-! ## 2. The splitting data of the rational primes in ℤ[φ] (Kummer–Dedekind; borrowed, not claimed)
+/-! ## 2. Prime ideals above 2, 3, 5, 7, 11, 31 and 127
 
-Note L402: "11 and 31 both split in ℤ[φ] since both are ≡1 (mod 5)"; `(2)⁴` has `Σ=341=11·31`; the
-non-lifting (Note L404) is "because 2, 3 and 7 are inert." This bundles those factorisations — which
-Mathlib does not hand us — as a displayed hypothesis, the house convention for borrowed content. -/
+The Note at L402 says "11 and 31 both split in ℤ[φ] since both are ≡1 (mod 5)".
+The next structure records the required factorisations, norms and conjugations. -/
 
-/-- The Kummer–Dedekind splitting of the rational primes used in §2.4, as a named hypothesis.
-Each field is a factorisation / norm / primality that Kummer–Dedekind provides for ℤ[φ]. -/
+/-- Assumed prime splitting in ℤ[φ] for §2.4 of the Note.
+The primes 2, 3, 7 and 127 are inert, 5 ramifies, and 11 and 31 split into
+conjugate pairs. This repository constructs no term of `SplittingData`. -/
 structure SplittingData where
   /-- `5` ramifies: `(√5)` is a prime above `5`. -/
   p5 : Ideal (𝓞 K)
@@ -549,7 +509,7 @@ lemma a₄_norm : Ideal.absNorm (a₄ sd) = 3928320 :=
 
 /-- **KL16, part 1 (Note L385).** The four explicit ideals of §2.4 are all perfect, each of norm
 `3,928,320` (`N = 4⁴·9·5·11·31`, `Σ = 341·10·6·12·32 = 7,856,640 = 2N`). -/
-theorem four_perfect_ideals :
+theorem four_perfect_ideals (sd : SplittingData) :
     (IsPerfect (a₁ sd) ∧ IsPerfect (a₂ sd) ∧ IsPerfect (a₃ sd) ∧ IsPerfect (a₄ sd)) ∧
     (Ideal.absNorm (a₁ sd) = 3928320 ∧ Ideal.absNorm (a₂ sd) = 3928320 ∧
       Ideal.absNorm (a₃ sd) = 3928320 ∧ Ideal.absNorm (a₄ sd) = 3928320) :=
@@ -692,7 +652,7 @@ lemma a₂_ne_a₄ : a₂ sd ≠ a₄ sd := by
 /-- **KL16, part 2 (Note L385, L396).** The four ideals form two σ-orbits of length two: `σ` swaps
 `𝔞₁ ↔ 𝔞₂` (aligned) and `𝔞₃ ↔ 𝔞₄` (crossed), the four are pairwise distinct, and `σ` moves every one
 of them — not one is fixed. -/
-theorem sigma_orbits :
+theorem sigma_orbits (sd : SplittingData) :
     -- orbit 1: `σ : 𝔞₁ ↔ 𝔞₂`, length two
     (conjIdeal (a₁ sd) = a₂ sd ∧ conjIdeal (a₂ sd) = a₁ sd ∧ a₁ sd ≠ a₂ sd) ∧
     -- orbit 2: `σ : 𝔞₃ ↔ 𝔞₄`, length two
@@ -717,7 +677,7 @@ inert." We compute `Σ((n))` and `N((n))` for `n = 6, 28, 496, 8128` and check `
 (Note L406 records the exact fractions). `496 = 2⁴·31` uses the splitting of `31`; the others use
 inert `2, 3, 7, 127`. -/
 
--- The remaining results all consume the splitting data `sd` only in their proofs, so include it.
+section
 include sd
 
 /-- `(6) = (2)·(3)`, `Σ = 50`, `N = 36`, so `I = 25/18 ≠ 2` (Note L406). -/
@@ -782,42 +742,41 @@ theorem eightonetwoeight_not_perfect : ¬ IsPerfect (span {(8128 : 𝓞 K)}) := 
     absNorm_span_two, absNorm_span_onetwoseven]
   norm_num [Finset.sum_range_succ]
 
+end
+
 /-- **KL16, part 3 (Note L404).** The classical perfect numbers `6, 28, 496, 8128` do not lift: none
 of `(6), (28), (496), (8128)` is a perfect ideal of ℤ[φ]. -/
-theorem classical_perfect_numbers_do_not_lift :
+theorem classical_perfect_numbers_do_not_lift (sd : SplittingData) :
     ¬ IsPerfect (span {(6 : 𝓞 K)}) ∧ ¬ IsPerfect (span {(28 : 𝓞 K)}) ∧
     ¬ IsPerfect (span {(496 : 𝓞 K)}) ∧ ¬ IsPerfect (span {(8128 : 𝓞 K)}) :=
   ⟨six_not_perfect sd, twentyeight_not_perfect sd, fourninetysix_not_perfect sd,
     eightonetwoeight_not_perfect sd⟩
 
-/-! ## 6. The frontier: "exactly four / exhaustive to 10¹⁰" (Note L385, L412)
+/-! ## 6. Exhaustiveness up to a norm bound
 
-Note L412 ("What is not established"): "The search reached norm 10¹⁰ and no further. Only k=4 closes
-across the bases tested. No theorem asserts that more exist." Her Note gives **no search procedure**, so
-"exactly four" is the unproven frontier. It is stated here as a `Prop`-valued hypothesis — NEVER a
-`sorry`/`admit`/axiom — clearly labelled. Exhibiting and proving the four (above), with exhaustiveness
-as this named hypothesis, is the deliverable; the `10¹⁰` search is deferred work (`kl16-exhaustive-b`). -/
+"The search reached norm 10¹⁰ and no further. Only k=4 closes across the bases tested.
+No theorem asserts that more exist." (Note L412) -/
 
-/-- The unproven frontier (Note L385/L412): exhaustive to norm `10¹⁰`, the four exhibited ideals are
-**all** the perfect ideals of ℤ[φ] at norm `≤ B`. A displayed hypothesis, not a theorem: her Note gives
-no search procedure. -/
+/-- Hypothesis that every nonzero perfect ideal of norm at most `B` is one of
+the four listed ideals. The Note takes `B = 10¹⁰` at L385. No proof of this bound is given here. -/
 def ExhaustiveToBound (B : ℕ) : Prop :=
   ∀ I : Ideal (𝓞 K), I ≠ ⊥ → Ideal.absNorm I ≤ B → IsPerfect I →
     I = a₁ sd ∨ I = a₂ sd ∨ I = a₃ sd ∨ I = a₄ sd
 
-/-- **KL16 (Note L385), assembled.** Conditional on the exhaustiveness frontier
-`ExhaustiveToBound (10¹⁰)` (which the Note states without a search procedure), the perfect ideals of
-ℤ[φ] of norm `≤ 10¹⁰` are exactly the four exhibited, all of norm `3,928,320`, forming two σ-orbits of
-length two with none fixed; and the classical perfect numbers do not lift. The four and their structure
-are proved unconditionally above (`four_perfect_ideals`, `sigma_orbits`,
-`classical_perfect_numbers_do_not_lift`); only "exactly these four" rests on the frontier. -/
-theorem KL16_four_perfect_ideals (hExh : ExhaustiveToBound sd (10 ^ 10)) :
-    -- the four are perfect, of norm 3,928,320
+/-- Given `SplittingData`, the four ideals are perfect and conjugation sends
+`a₁` to `a₂` and `a₃` to `a₄`, with distinct members in each pair.
+The second conjunct simply returns the extra hypothesis `hExh`.
+
+"Exhaustive to norm 10¹⁰, there are exactly four perfect ideals in ℤ[φ]." (Note L385)
+The separate results `four_perfect_ideals`, `sigma_orbits` and
+`classical_perfect_numbers_do_not_lift` use `SplittingData` alone. -/
+theorem KL16_four_perfect_ideals (sd : SplittingData) (hExh : ExhaustiveToBound sd (10 ^ 10)) :
+    -- The four ideals are perfect.
     (IsPerfect (a₁ sd) ∧ IsPerfect (a₂ sd) ∧ IsPerfect (a₃ sd) ∧ IsPerfect (a₄ sd)) ∧
-    -- they are exactly the perfect ideals of norm ≤ 10¹⁰ (conditional on the frontier)
+    -- Exhaustiveness is the hypothesis hExh.
     (∀ I : Ideal (𝓞 K), I ≠ ⊥ → Ideal.absNorm I ≤ 10 ^ 10 → IsPerfect I →
       I = a₁ sd ∨ I = a₂ sd ∨ I = a₃ sd ∨ I = a₄ sd) ∧
-    -- two σ-orbits of length two, none fixed
+    -- Conjugation and distinctness within each pair.
     (conjIdeal (a₁ sd) = a₂ sd ∧ conjIdeal (a₃ sd) = a₄ sd ∧
       a₁ sd ≠ a₂ sd ∧ a₃ sd ≠ a₄ sd) :=
   ⟨(four_perfect_ideals sd).1, hExh,

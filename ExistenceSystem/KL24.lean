@@ -1,72 +1,25 @@
 module
 
-/-
-KL24 — Lemma 3, the Gradient-Only Divergence Lemma (§6.2), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS. All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L132 (front-matter list form):
-"**KL24 — the Gradient-Only Divergence Lemma.** *J* depends on the phason field only through its
-gradient, pointwise; so its Euler–Lagrange derivative is a divergence."
-
-Note L829–L831 (Lemma 3, body), verbatim:
-"**Lemma 3 — The Gradient-Only Divergence Lemma (KL24).** J depends on the phason field only
-through its gradient, *pointwise*, and therefore
-  δJ/δw_m = −∂_k Π_km,  Π_km := ∂f_el/∂(∂_k w_m) = K₁ ∂_k w_m + K₂ T_kmpq ∂_p w_q + K₃ M_kmpq u_pq,
-exactly, at every order in both the amplitude expansion and the gradient expansion."
-
-Note L833–L836 (her proof, two steps), verbatim:
-"1. **The Landau part is pointwise w-independent.** By Lemma 2 (§4.6), every term of f_L is a
-monomial indexed by a closure ∑G=0 in ℤ⁶. Such a term carries the phase factor
-exp[i π_⊥(∑G)·w(x)] evaluated at the single point x. By the Closure Transfer Lemma, π_⊥(∑G)=0. The
-factor is exp(i·0)=1 **at every point x separately**. … 2. **The elastic part contains only
-gradients.** No term linear in ∇w exists (Γ₃⊗Γ₃' contains no identity, §4.8(3)); no term in bare w
-exists by step 1; so f_el=f_el(∇w,u_kl,…). Any higher-gradient term admissible at higher order is
-likewise a function of ∂w,∂∂w,…, because step 1 forbids bare w at every order. The Euler–Lagrange
-derivative of any such functional is a divergence. ∎"
-
-Reading choices and scope (map `data/lean-scope-b/G5.md` §2, `report.md` l.146, l.489):
-
-* **Dependencies, leaves-first.** The proof rests on her **KL22** (Lemma 2, the Admissibility
-  Lemma) and **KL21** (the Closure Transfer Lemma), both merged on `main` and imported, not
-  rebuilt; and on §4.8(3) = KL7 reason 3 (representation content, borrowed). The first-order
-  Euler–Lagrange calculus is the shared layer-0 module `ExistenceSystem.EulerLagrange`, likewise
-  imported and reused: its `el_gradientOnly`, `gradDensity`, `piStress` and
-  `hasDerivAt_gradDensity` are step 2 at the displayed (quadratic) order.
-
-* **Step 1 is the genuinely new content here, and it is proved at every order in the amplitude
-  expansion.** A term of f_L is a monomial `∏_m n_{G_m}` carried, exactly as in KL22, by a finite
-  family `c : Fin M → (Fin 6 → ℤ)` of reciprocal indices upstairs (any order = any M). Its
-  reciprocal lattice vectors are `G_m = A·(c m) ∈ ℒ` (`recipVec`); the **perpendicular** phase the
-  monomial carries at the field value `w(x) ∈ E_⊥` is `exp[i π_⊥(∑_m G_m)·w]` (`monoPhasePerp`,
-  the π_⊥-mirror of KL22's translation phase `monoPhase`). Her step 1 is `landau_term_phase_trivial`:
-  a closure `∑_m c m = 0` (KL22's admissibility output) forces `∑_m π_⊥(G_m)=0` **by the Closure
-  Transfer Lemma** (`KL21.closure_transfer`, the "dragged along" direction), so the factor is
-  `exp(i·0)=1` at every point x separately. `landau_pointwise_w_independent` reads off the
-  consequence: a density that is a finite sum of admissible terms is constant in `w` — the Landau
-  part is pointwise w-independent — so its bare-field partial vanishes (`landau_bare_partial_zero`).
-
-* **Step 2 is reused from `EulerLagrange`.** `displayed_piStress` is her displayed `Π_km` at
-  quadratic order (`hasDerivAt_gradDensity`, with the pair symmetry `T_klmn = T_mnkl` carried as a
-  hypothesis — §2.5: the Note does not state it, a formaliser takes it from [30] or assumes it).
-  `gradient_only_divergence` is the capstone: step 1 kills the bare-field partial, and then the
-  Euler–Lagrange derivative is the pure divergence `−∂_k Π_km` (`EulerLagrange.el` with a zero bare
-  slot). The one-variable reduction is what the shared module supports; the general functional
-  derivative over 3-D fields is the deepest, library-scale frontier (`report.md` l.442: "a project
-  as general library"), carried, not built.
-
-* **Not formalisable as written (`data/lean-scope-b/G5.md` §2.5), carried as prose, never a `sorry`:**
-  "the Euler–Lagrange derivative of any such functional is a divergence" for the higher-gradient
-  "every order" class — the admissible class at every gradient order is not defined in the Note;
-  the general `Π` beyond the displayed quadratic one; and the tensors `T,M` (borrowed [30]). Step 1
-  here is at every amplitude order; the displayed `Π` and the divergence are the quadratic-order
-  instance.
--/
 public import ExistenceSystem.KL21
 public import ExistenceSystem.KL22
 public import ExistenceSystem.EulerLagrange
+
+/-!
+# KL24. The Gradient-Only Divergence Lemma
+
+For a finite sum of terms with closing reciprocal indices, the derivative of the Landau
+part vanishes, leaving only the negative stress derivative in one variable.
+
+* `landau_term_phase_trivial` uses the closure relation of KL21.
+  `landau_pointwise_w_independent` gives a constant real-valued sum.
+* `gradient_only_divergence` gives `−deriv stress x` for any supplied stress function.
+* Separately, `displayed_piStress` differentiates the gradient density in one entry
+  under the pair-exchange symmetry of the tensor `T`.
+
+The one-variable formula does not derive a field equation on a three-dimensional domain.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -138,7 +91,7 @@ theorem monoPhasePerp_eq {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (w : Fin 3 �
 
 /-- **KL24 step 1 (Note L833–L834).** A term of f_L indexed by an exact closure `∑_m c m = 0` in ℤ⁶
 (KL22's admissibility output) carries, at every point `x`, the trivial phase factor: `monoPhasePerp
-c w = 1` for every field value `w`. The engine is her sentence "By the Closure Transfer Lemma,
+c w = 1` for every field value `w`. The proof uses "By the Closure Transfer Lemma,
 π_⊥(∑G)=0": the six-dimensional closure drags the perpendicular closure along
 (`KL21.closure_transfer`), so `∑_m π_⊥(G_m)=0` and the factor is `exp(i·0)=1` at every point x
 separately. -/
@@ -162,9 +115,8 @@ density's dependence on the field value as a finite sum of admissible terms with
 coefficients, each term `a_j · (its phase factor)`. A term of varying amplitude order is carried by
 a dependent pair `⟨M, c⟩`; the order is `M`. -/
 
-/-- The Landau density, as a real function of the field value `w` taken constant over the sample (a
-one-parameter slice `fun _ => w` of the field value `w(x) ∈ E_⊥`). It is a finite sum of admissible
-terms `a_j · (phase factor of term j)`, each term `c j` carried at its own amplitude order. -/
+/-- Real part of a finite sum of monomials along the diagonal slice `(w, w, w)`.
+The next theorem assumes that the indices of each term close. -/
 noncomputable def landauScalar {N : ℕ} (a : Fin N → ℂ)
     (c : Fin N → Σ M : ℕ, Fin M → (Fin 6 → ℤ)) (w : ℝ) : ℝ :=
   (∑ j, a j * monoPhasePerp (c j).2 (fun _ => w)).re
@@ -205,7 +157,7 @@ open ExistenceSystem.EulerLagrange in
 density in the slot `∂_a w_b` is `Π_ab = K₁ ∂_a w_b + K₂ T_abpq ∂_p w_q + K₃ M_abpq u_pq`
 (`EulerLagrange.piStress`). The pair symmetry `T_klmn = T_mnkl` (hypothesis `hT`) is what the Note
 does not state and a formaliser takes from [30] (§2.5); a `phonon` term with no ∇w does not
-contribute. Reuses `EulerLagrange.hasDerivAt_gradDensity`; nothing is rebuilt. -/
+contribute. See `EulerLagrange.hasDerivAt_gradDensity`. -/
 theorem displayed_piStress {ι : Type*} [Fintype ι] [DecidableEq ι]
     (K1 K2 K3 : ℝ) (T M : ι → ι → ι → ι → ℝ) (u g : ι → ι → ℝ) (a b : ι) (phonon : ℝ)
     (hT : ∀ k l m n, T k l m n = T m n k l) :
@@ -213,13 +165,9 @@ theorem displayed_piStress {ι : Type*} [Fintype ι] [DecidableEq ι]
       (piStress K1 K2 K3 T M u g a b) (g a b) :=
   hasDerivAt_gradDensity K1 K2 K3 T M u g a b phonon hT
 
-/-- **KL24, the Gradient-Only Divergence Lemma (Note L829–L836), capstone at the displayed order.**
-Because the Landau part is pointwise w-independent (step 1, `landau_bare_partial_zero`) and the
-elastic part contains only gradients (step 2), the full density has **no bare-field term**: its
-Euler–Lagrange derivative carries no `∂f/∂w` contribution and is the pure divergence
-`δJ/δw_m = −∂_k Π_km`. Here, in the one-variable reduction the shared `EulerLagrange` module
-supports, that is `−dΠ/dx`. Step 1 supplies the vanishing bare slot `deriv (landauScalar a c)`;
-`EulerLagrange.el` then returns exactly the divergence. -/
+/-- The Gradient-Only Divergence Lemma (Note L829–L836) in one variable.
+The zero index sums make the Landau derivative vanish, so the Euler–Lagrange
+expression reduces to `−dΠ/dx`. The stress `Π` is a parameter. -/
 theorem gradient_only_divergence {N : ℕ} (a : Fin N → ℂ)
     (c : Fin N → Σ M : ℕ, Fin M → (Fin 6 → ℤ))
     (hadm : ∀ j, (∑ m, (c j).2 m) = 0) (stress : ℝ → ℝ) (x : ℝ) :

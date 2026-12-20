@@ -1,50 +1,23 @@
 module
 
-/-
-KL21 — the Closure Transfer Lemma, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L126 (front matter), verbatim:
-"**KL21 — the Closure Transfer Lemma.** Physical closure $\Leftrightarrow$ six-dimensional closure
-$\Leftrightarrow$ perpendicular closure. The perpendicular closure is not an extra hypothesis; it is
-dragged along by the physical one. *Proved in §4.6.*"
-
-Note L655–L657 (§4.6), verbatim:
-"> **The Closure Transfer Lemma (KL21).** For any $G_1\dots G_n\in\mathcal L$,
-> $$\sum_m\pi_\parallel(G_m)=0\iff\sum_mG_m=0\iff\sum_m\pi_\perp(G_m)=0.$$
-> The perpendicular closure is **not an extra hypothesis**. It is dragged along by the physical
-> closure."
-
-Note L255 (taxonomy, the star map), verbatim:
-"$(\cdot)^{\star}:=\pi_\perp\circ(\pi_\parallel|_{\mathcal L})^{-1}:\pi_\parallel(\mathcal L)\to
-E_\perp$; a group homomorphism, so it carries closures to closures (equivalent form of the Closure
-Transfer Lemma)"
-
-Note L267 (taxonomy, named results), verbatim:
-"Four aspects carried *in the statement*: lifting, transfer, cancellation, homomorphism (star map).
-| **The author's.**"
-
-No proof block follows L655–L657. The argument here is KL20's (`ExistenceSystem.KL20`, imported,
-not rebuilt) for the first `⇔`, and the π_⊥-mirror of KL20 for the second: the same argument with
-the two embeddings of ℚ(√5) exchanged by σ (`embedPsi = embedPhi ∘ σ`,
-`Quadratic.embedPsi_eq_embedPhi_star`). The Note states injectivity on ℒ only for π_∥ (L647); the
-mirror `E_∥ ∩ ℒ = {0}` is proved here because the third clause needs it.
-
-Reading (the map `data/lean-scope-b/G2.md`, KL21). ℒ is the merged `Icosahedral.lattice = A(ℤ⁶)`;
-a lattice point's π_∥/π_⊥ are its physical/perpendicular coordinates (`KL20.parProj`, and
-`perpProj` here: the first/last three coordinates of `ℝ⁶ = E_∥ ⊕ E_⊥`). The headline three-way
-equivalence L655–L657 is assembled as `closure_transfer` over a finite family `Gₘ ∈ ℒ`: linearity
-of the two projections across the sum, ℒ closed under finite sums, and the two intersection forms
-`{π_∥ = 0} ∩ ℒ = {0}` (KL20) and `{π_⊥ = 0} ∩ ℒ = {0}` (the mirror). The star map L255 is built on
-π_∥(ℒ) as the range of π_∥ restricted to ℒ, its inverse given by KL20's injectivity (`starMap`,
-`starMap_apply`); `starMap_add`/`starMap_zero` are "a group homomorphism, so it carries closures to
-closures". Her word at L666 is "corollary" ("by the same corollary") where L655 and the taxonomy say
-Lemma; a naming fact only, not encoded.
--/
 public import ExistenceSystem.KL20
+
+/-!
+# KL21. Closure under the two projections
+
+A finite sum of lattice vectors vanishes exactly when its parallel projection vanishes,
+and exactly when its perpendicular projection vanishes.
+
+* `sigma_transfer_perp` reverses the conjugation step of KL20.
+  `perpProj_injOn_lattice` gives injectivity of the perpendicular projection.
+* `closure_transfer` compares the sum and its two projections.
+* `starMap_apply` sends the parallel projection of a lattice vector to its perpendicular
+  projection. `starMap_add` gives additivity on these projected vectors.
+
+The star map uses the inverse on the projected lattice. Its values elsewhere are unspecified.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

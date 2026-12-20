@@ -1,25 +1,21 @@
 module
 
-/-
-KL12 — the definition of free and bound, from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-The coil law `r_{k+1} = φ^{-3} * r_k` is taken as the hypothesis (captain's ruling; §7.1), and is
-`ExistenceSystem.KL13.residual` — the merged coil-law sequence, reused here so the law keeps one home
-(cf. the KL13 header; the coil faces are not given a second home). KL12 is the definition KL13 and
-KL14 rest on; it is placed on top of that residual so the finite-coil corollary can be read in its own
-words with no second copy of the law.
-
-Captain's ruling: `free` and `bound` are predicates on the near-touch residual `r : ℝ` directly. The
-fuller "configuration" object (the conjugate face-pair φ^{3k}/σ(φ)^{3k} at coil `k`, with `r` its
-scalar measure, and its place on the ascent) is deferred to later work and is out of scope here; the
-scalar residual `r` is the carrier.
--/
 public import ExistenceSystem.KL13
+
+/-!
+# KL12. Free and bound residuals
+
+A nonnegative residual is either positive (`free`) or zero (`bound`).
+
+* `free_iff_not_bound_of_nonneg` proves the dichotomy.
+* `residual_free` and `not_bound_residual` apply it at each finite index of
+  `KL13.residual`, starting from `r₀ > 0`.
+
+Both predicates concern a real number. The configuration mentioned in §7.1 of the Note
+has no separate type here.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -35,12 +31,10 @@ Note lines 993–995 (body): "**Definition (KL12 — free and bound).** Let `r_k
 residual at coil `k`, with `r_0 > 0` and `r_{k+1} = φ^{-3} r_k` (the coil law; Appendix B). A
 configuration is **free** while `r > 0` and **bound** when `r = 0`."
 
-Per the captain's ruling the predicate is taken on the residual `r : ℝ` directly; the fuller
-configuration object is deferred. This is the **free** half: a configuration is free while `r > 0`. -/
+Here `free` tests the scalar residual directly. -/
 def free (r : ℝ) : Prop := 0 < r
 
-/-- Note line 108 / lines 993–995: a configuration is **bound** when `r = 0`. The **bound** half of
-KL12's definition, taken on the residual `r : ℝ` directly (captain's ruling). -/
+/-- A residual is bound when `r = 0` (Note L108, L993–L995). -/
 def bound (r : ℝ) : Prop := r = 0
 
 /-- On the ascent (`0 ≤ r`) the two halves of the definition are exclusive and exhaustive: a residual

@@ -1,23 +1,21 @@
 module
 
-/-
-KL13 — Positivity of the residual at every finite coil, from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-The coil law `r_{k+1} = φ^{-3} * r_k` is taken as given (captain's ruling; KL12 / §7.0).
-The sequence below is that law. It is the same recursion `ExistenceSystem.KL18.residual` already
-carries for the conjugate landing; it is defined here so this lemma does not depend on KL18,
-which cites KL13.
-
-The trailing clause of her list-form statement names KL12's *configuration*. That type is not
-given in the Note (map `data/lean-scope-b/G6.md`, KL12 point 5 and KL13 point 5) and is not
-encoded. The lemma formalised here is the positivity.
--/
 public import Mathlib
+
+/-!
+# KL13. Positivity at every finite coil
+
+Starting from `r₀ > 0`, repeated multiplication by `φ⁻³` keeps the residual positive.
+
+* `residual` defines the recurrence from §7.0 of the Note.
+* `residual_pos` proves the assertion by induction with the initial and multiplier
+  positivity hypotheses explicit.
+
+KL12 applies this result to its scalar predicates. KL14 studies convergence.
+KL18 uses the same recurrence in a separate definition.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

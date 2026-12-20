@@ -1,68 +1,23 @@
 module
 
-/-
-KL19 — The NO BETTER Theorem (an impossibility result), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L716 (§4.8), the exact statement:
-"**The NO BETTER Theorem (KL19).** The word *finite* is load-bearing, and it is what turns the
-geometry into a statement about Hamiltonians. A finite-range interaction assigns energy patch by
-patch, so the energy **density** of a configuration is a fixed function of its **finite**-patch
-frequencies. Equal finite-patch frequencies therefore force equal energy density: **no finite-range
-Hamiltonian — at any order, of any complexity, at any temperature — can rank the members of the
-family.** That is protection against a whole *class* of Hamiltonians, not the protection of one
-Hamiltonian by one symmetry, and it is the reason the degeneracy of §4.8 cannot be removed by
-writing down a better energy. Drop the word *finite* and the claim is simply false: distinct $w$
-give genuinely distinct **infinite** structures, and an interaction of unbounded range can see the
-difference. *Rests on cited prior art [48, 49].*"
-
-Note L122 (list form):
-"**KL19 — The NO BETTER Theorem.** *(impossibility result.)* A finite-range interaction assigns
-energy patch by patch, so a configuration's energy density is a fixed function of its finite-patch
-frequencies — and the members of one local-isomorphism class have identical finite-patch
-frequencies. **Therefore no finite-range Hamiltonian, at any order, of any complexity, at any
-temperature, can rank them: there is no better energy to be written.** The word *finite* is
-load-bearing: distinct uniform phason values give genuinely distinct *infinite* structures, and an
-interaction of unbounded range can tell them apart. *Proved in §4.8. Rests on cited prior
-art [48, 49].*"
-
-Attribution (her ledger, 2026-08-20, quoted in `data/lean-scope-b/report.md` §6d and
-`data/lean-scope-b/G5.md` §5): "(Repetitivity and local indistinguishability of one LI class are
-established and cited [48, 49]; the consequence for finite-range Hamiltonians is the author's.)"
-So the premise — the members of one local-isomorphism class have identical finite-patch
-frequencies ([48] Baake–Grimm, *Aperiodic Order* vol. 1; [49] Baake–Hermisson–Pleasants) — is
-**borrowed, not hers**. It is carried below as the EXPLICIT HYPOTHESIS `LIClassEqualFreq`, never
-proved, never an axiom. The consequence for finite-range Hamiltonians is hers and is what the
-theorems here prove.
-
-What is modelled, and what is left as prose (`data/lean-scope-b/G5.md` §5.2, §5.5):
-- Finite local complexity — "finitely many `R`-patches up to translation" — is `Fintype (Patch R)`.
-  It is what makes the energy density a *finite* sum, and it is where the word *finite* is
-  load-bearing.
-- "a configuration's energy density is a fixed function of its finite-patch frequencies" is
-  `energyDensity`: the finite sum `∑ p, freq p * e p` of the interaction's per-patch energies `e`
-  weighted by the configuration's patch frequencies `freq`. `freq_eq_of_energyDensity_eq` makes the
-  "fixed function" sharp — the finite-patch frequencies are exactly what finite-range energy
-  densities see.
-- "at any order, of any complexity" reads as the two quantifiers ∀ range `R`, ∀ interaction
-  `e : Patch R → ℝ`: every many-body order (the `R`-patch already carries every point within
-  range `R`) and every assignment of per-patch energies is included.
-- "at any temperature" is NOT encoded: the Note gives no definition of how temperature enters for a
-  fixed configuration — an ensemble, a free-energy density (`G5.md` §5.5, "the text is prose rather
-  than proof"). No thermodynamics is built; the statement is the athermal (energy-density) core.
-- "Drop the word *finite* … an interaction of unbounded range can see the difference" is NOT
-  encoded: unbounded-range interactions and their energy density are not defined in the Note
-  (`G5.md` §5.5). It stands as the reading of the theorem's scope.
-- The point sets, the acceptance window (record note **H5(b)**: "the window is never defined, never
-  shaped, never bounded"; hers to write) and the phason torus (**H5(a)**) are NOT built; the family
-  is carried abstractly as a type `W` with the borrowed LI-class premise above (the inferred edge to
-  U33 / KL11 / A9, `G5.md` §5.3).
--/
 public import Mathlib
+
+/-!
+# KL19. Equal patch frequencies give equal energy densities
+
+If members of a local-isomorphism class have identical patch frequencies at every range,
+no finite-range interaction can rank one strictly below another.
+
+* `energyDensity_eq_of_freq_eq` uses the finite sum defining `energyDensity`.
+  `freq_eq_of_energyDensity_eq` recovers individual frequencies by testing all interactions.
+* `no_better` assumes `LIClassEqualFreq` and applies the first implication at each range.
+
+The finite patch types, frequencies and class relation are inputs. The equal-frequency
+hypothesis is the premise attributed to [48, 49] in the Note. The model contains
+no construction of a tiling or proof of that premise.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -115,14 +70,10 @@ theorem freq_eq_of_energyDensity_eq {R : ℕ} {freq₁ freq₂ : Patch R → ℝ
   rw [key freq₁, key freq₂] at hq
   exact hq
 
-/-- The borrowed premise [48, 49], carried as a hypothesis and **never proved**: members of one
-local-isomorphism class have identical finite-patch frequencies at every range.
-
-Note L714: "**every *finite* patch of one occurs in the other with identical frequency**"
-(repetitivity, equivalently the local indistinguishability of members of one LI class). Her ledger
-(2026-08-20) credits this to [48, 49] and keeps only the consequence for finite-range Hamiltonians as
-her own. `sameLIClass` (the LI-class relation) and `freq` (each member's patch frequencies) are the
-objects of that borrowed theory; neither the window (H5(b)) nor the torus (H5(a)) is built here. -/
+/-- Assumed equality of frequencies in one local-isomorphism class.
+The Note at L714 says "every *finite* patch of one occurs in the other with identical
+frequency". This is the premise attributed to Baake–Grimm [48] and
+Baake–Hermisson–Pleasants [49]. The relation and frequencies are parameters. -/
 def LIClassEqualFreq {W : Type*} (sameLIClass : W → W → Prop)
     (freq : W → ∀ R, Patch R → ℝ) : Prop :=
   ∀ ⦃w w' : W⦄, sameLIClass w w' → ∀ R, freq w R = freq w' R

@@ -1,30 +1,24 @@
 module
 
-/-
-KL10 — Lemma 4, the conservation statement, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-The statement is known (A14/A18 — Kunin et al. — reached independently); what is new is its USE,
-not the statement. This module does not claim the statement as novel.
-
-Note L104: "Every continuous symmetry of a potential is an exactly conserved quantity of the
-gradient flow that potential generates."
-Note L1144 (A14): "The statement itself is known: the earliest clean named form is Kunin et al.
-(A18) … What is new here is its use …"
-Note L1152 (A18): "This is the statement of Lemma 4, §6.4, which was reached here independently."
-
-Only the body's mathematics is formalised (Note L909). A continuous symmetry is her one-parameter
-translation `x ↦ x + s • v` on a real inner-product space; the conserved quantity is the linear
-coordinate `v · x` along a solution of `ẋ = -Γ ∇J`. The list form's words "every continuous
-symmetry", read as a general group action, are not encoded: the Note defines no such action, and
-A19 marks that case as a different object (the map, `data/lean-scope-b/G5.md` §1.5). The gradient
-flow is a hypothesis on a curve. Existence of solutions is not claimed. The prose after L911 —
-the Noether contrast, the table, and "the direction the functional cannot see" — is not encoded.
--/
 public import Mathlib
+
+/-!
+# KL10. A conserved coordinate of a gradient flow
+
+For a continuously differentiable potential invariant under translations along `v`,
+the gradient is orthogonal to `v`.
+
+* `inner_gradient_eq_zero` differentiates the translation identity.
+* `conserved_coord` gives a constant coordinate `⟪v, γ(t)⟫` along a solution of
+  `γ' = −Γ ∇J` when `Γ` is symmetric and `Γ v` is a scalar multiple of `v`.
+* `conserved_along_neg_gradient` takes `Γ` to be the identity.
+
+The flow is a given solution on a real Hilbert space.
+This treats the translation case of Lemma 4 in the Note (L909), attributed there to
+Kunin et al. (A14, A18). No general group action or existence theorem is assumed.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

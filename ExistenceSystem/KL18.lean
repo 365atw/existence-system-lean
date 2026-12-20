@@ -1,35 +1,24 @@
 module
 
-/-
-KL18 — THE CONJUGATE LANDING THEOREM, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Reading choices (quoting the Lean map `data/lean-scope-b/G6.md`, KL18 points 2 and 5):
-
-* The two conjugate faces are formalised **arithmetically** over ℝ, as the map's lighter route
-  ("Defined arithmetically, KL18's content touches no other group"): the coil-`k` faces are
-  `φ ^ (3*k)` and `σ(φ) ^ (3*k)`, where `σ(φ) = 1 - φ = ψ` is Mathlib's `Real.goldenConj`
-  (Note B.5, L1263: "the coil-`k` face is `φ^{±3k}`"; the identity is stated in the index `n`,
-  the coil form is the case `n = 3k`).
-* The Lucas identity `φⁿ + σ(φ)ⁿ = Lₙ` (Note L1061, B.5 L1261) needs Lucas numbers, which the map
-  records Mathlib lacks ("B-LF: Lucas numbers NOT FOUND"). The definition lives in
-  `ExistenceSystem.Lucas` and is abbreviated here, so the coil file keeps the name `lucas`.
-* "The norm of the pair is exactly 1 at every coil" (L1064) has two formal readings the map names
-  (`|N| = 1` or `N = (-1)ᵏ`); her ledger (2026-08-20, "THE SIGNED NORM") and Note B.6 L1267
-  (`product = (-1)^k`) take `N = (-1)ᵏ`. Both are proved below (`norm_pair`, `norm_pair_abs`).
-
-Part (c) of her theorem ("no coil is distinguished … the identity case cannot be located at one")
-is prose at that point by the map's finding (KL18 point 5: *distinguished* and *located at a coil*
-are not defined in the Note); its formal residue — that (a) and (b) hold for **every** `k`, so no
-`k` is singled out — is exactly what the universally quantified statements below say, and that is all
-that is encoded. "None is arrived at" is `residual_pos` (KL13). The limit `r = 0` (L1070) and
-KL12's *configuration* type are not encoded (map, KL12 point 5).
--/
 public import Mathlib
 public import ExistenceSystem.Lucas
+
+/-!
+# KL18. Conjugate powers and the residual
+
+At every coil `k`, the real numbers `φ^(3k)` and `(1 − φ)^(3k)` add to the Lucas number
+`L_(3k)` and multiply to `(−1)^k`.
+
+* `fold_coil`, `norm_pair` and `norm_pair_abs` give the sum, signed product and absolute product.
+* `face_par_irrational` and `face_perp_irrational` show that neither face is rational for `k ≥ 1`.
+* `residual_pos` gives positivity at each finite coil for `r₀ > 0`.
+  `residual_tendsto_zero` gives the limit for any real initial value.
+* `piswap_trace` gives the trace identity of KL15 for every shift.
+
+The statements quantify over coil indices. There is no separate notion of a distinguished coil.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -41,9 +30,8 @@ namespace ExistenceSystem.KL18
 /-! ## 0. Lucas numbers
 
 Note L1061/L1261 names "the Lucas numbers [Lucas 1878]"; reference [68] (L1407): "The identity
-`φⁿ + σ(φ)ⁿ = Lₙ`". The map (G6, "B-LF") records Lucas numbers are not in Mathlib. The definition
-is `ExistenceSystem.Lucas.lucas` (`L₀ = 2`, `L₁ = 1`, `Lₙ₊₂ = Lₙ₊₁ + Lₙ`); the names below are
-that definition, so the coil statements stay in this file. -/
+`φⁿ + σ(φ)ⁿ = Lₙ`". The sequence `ExistenceSystem.Lucas.lucas` starts at 2 and 1 and
+satisfies `Lₙ₊₂ = Lₙ₊₁ + Lₙ`. -/
 abbrev lucas : ℕ → ℤ := Lucas.lucas
 
 @[simp] theorem lucas_zero : lucas 0 = 2 := rfl
@@ -68,8 +56,7 @@ theorem goldenRatio_pow_add_goldenConj_pow (n : ℕ) :
 
 Note L1062: "The mechanism is that `φ` is a Pisot number: its conjugate is negative and shrinking,
 so the alternating powers vanish and carry the sum onto an integer [Pisot 1938]." (B.5 L1263 repeats
-it.) The map (G6, "B-PIS") records the sentence uses only `σ(φ) < 0` and `|σ(φ)| < 1`, both in
-Mathlib; a general Pisot theory is not needed. -/
+it.) The proof uses `σ(φ) < 0` and `|σ(φ)| < 1`. -/
 
 /-- "its conjugate is negative" — `σ(φ) < 0` (Mathlib `Real.goldenConj_neg`). -/
 theorem conj_neg : ψ < 0 := goldenConj_neg
@@ -103,7 +90,7 @@ theorem fold_coil_zero : φ ^ (3 * 0) + ψ ^ (3 * 0) = 2 := by norm_num
 
 Note L1062: "For every `k ≥ 1` neither face alone is a whole number." Formalised as irrationality
 (stronger than "not a whole number"), via `φ^{m+1} = φ·F_{m+1} + F_m` and the irrationality of
-`φ`, `ψ` (map, KL18(a): `Real.goldenRatio_irrational`, `Real.goldenConj_mul_fib_succ_add_fib`). -/
+`φ`, `ψ`. -/
 
 theorem goldenRatio_pow_succ_irrational (m : ℕ) : Irrational (φ ^ (m + 1)) := by
   rw [← goldenRatio_mul_fib_succ_add_fib m]
@@ -141,8 +128,7 @@ theorem norm_pair_abs (k : ℕ) : |φ ^ (3 * k) * ψ ^ (3 * k)| = 1 := by
 
 Note L1058 (headline), L1060, L1070. KL18(a) cites KL13: "At every finite coil the residual is
 strictly positive, so no configuration is bound." The coil law is KL12/§7.0 L981, B.4 L1253:
-`r₀ > 0`, `r_{k+1} = φ⁻³·r_k`. (The *configuration* type and the limit `r = 0` are not encoded;
-see the header and the map, KL12 point 5.) -/
+`r₀ > 0`, `r_{k+1} = φ⁻³·r_k`. The limit at zero is proved separately by `residual_tendsto_zero`. -/
 
 /-- The near-touch residual (Note §7.0 L981, B.4 L1253), `r_{k+1} = φ⁻³·r_k`. -/
 noncomputable def residual (r₀ : ℝ) : ℕ → ℝ
@@ -179,9 +165,7 @@ theorem residual_tendsto_zero (r₀ : ℝ) :
 
 Note L1066: "**(b)** The operator's determinate reading returns `m` at every coil (KL15, §7.3)."
 §7.3 L1019/L1040: with `A = mφ`, `B = m·σ(φ) = m(1-φ)`, the fired pair is `(A-δ, B+δ)` and the
-trace `A'+B' = m` "as an algebraic identity, for every `δ`". (The map, KL15 point 5, records that
-reading `π_swap(m·φ)` as this scalar is a definition the Note supplies at §7.3; `E = mc²` and the
-units criterion are not encoded.) -/
+trace `A'+B' = m` "as an algebraic identity, for every `δ`". See `KL15.piSwap_eq_m` for the same identity. -/
 
 /-- Note §7.3 L1040: `π_swap(m·φ) = A' + B' = m`, "as an algebraic identity, for every `δ`",
 with `A = mφ`, `B = m(1-φ)`, `A' = A - δ`, `B' = B + δ`. -/

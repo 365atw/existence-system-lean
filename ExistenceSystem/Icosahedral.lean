@@ -11,7 +11,7 @@ Note L492: "Qᵢ · Qⱼ = ±1/√5 (i ≠ j)".
 
 Note L498: "Qᵢ^⊥ = σ(Qᵢ) / √(3−φ)", and "|σ(Qᵢ)| / |Qᵢ|_unnorm = 1/φ exactly".
 The symbol Qᵢ in that ratio is the unnormalised tuple displayed at L484; σ acts
-slot by slot on those coordinates (map, G2, U17).
+slot by slot on those coordinates.
 
 Note L504–L508: "Gᵢ = 2^{−1/2} (Qᵢ, Qᵢ^⊥)", "A the 6×6 matrix with rows Gᵢ",
 "AAᵀ = AᵀA = I", "ℒ := A(ℤ⁶)", and "the determinant of the unnormalized embedding
