@@ -1,23 +1,19 @@
 module
 
-/-
-KL15 — the identity case, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Formalised here is only the trace identity `π_swap(m·φ) = m`. §7.3 supplies the reading: the pair is
-`A = mφ`, `B = m·σ(φ) = m(1-φ)`, the fired pair is `(A-δ, B+δ)`, and the determinate reading is
-the trace `A'+B'` (Note L1040). The identity does not depend on `δ`, so it holds at every coil.
-
-Not encoded, by the map `data/lean-scope-b/G6.md` (KL15 point 5) and the captain's wording hold:
-the claim that the trace is the *only* determinate reading past the four candidates of the §7.3
-table; the units criterion ("mass-dimensioned"); the word *total* (ledger 2026-08-18 — nothing is
-built on it); and `E = mc²` at the fixed point `r = 0`, which the Note joins at a definition
-(§7.2) rather than as a theorem.
--/
 public import Mathlib
+
+/-!
+# KL15. The trace identity
+
+For every real `m` and shift `δ`, the pair `mφ − δ` and `m(1 − φ) + δ` has sum `m`.
+
+* `piSwapTrace` defines the trace reading of §7.3 of the Note.
+* `piSwap_eq_m` proves the identity by cancellation.
+
+The theorem does not claim uniqueness among possible readings or assign physical units.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

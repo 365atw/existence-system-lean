@@ -6,7 +6,7 @@ module
 Taxonomy L214: "**σ** | the nontrivial automorphism of ℚ(√5), √5 ↦ −√5;
 σ(φ) = 1 − φ = −1/φ".
 
-Carriers (map, G6 "B-Q5" / "B-TR"): `QuadraticAlgebra ℤ 1 1` is ℤ[φ],
+`QuadraticAlgebra ℤ 1 1` is ℤ[φ],
 `QuadraticAlgebra ℚ 1 1` is ℚ(√5), `star` is σ, and `QuadraticAlgebra.lift`
 at φ and at ψ is the two real embeddings. Trace and norm are Mathlib's.
 

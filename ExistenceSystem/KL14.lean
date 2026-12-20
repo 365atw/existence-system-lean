@@ -1,24 +1,21 @@
 module
 
-/-
-KL14 — the fixed-point part of existence and uniqueness of the bound configuration, from
-THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-The coil law `r_{k+1} = φ^{-3} * r_k` is taken as given (captain's ruling; KL12 / §7.0) and is
-`ExistenceSystem.KL13.residual`. The coil map is `r ↦ φ^{-3} * r` on the metric space
-`([0, r₀], |·|)`.
-
-"The bound configuration exists, is unique, and is the limit of the ascent" names KL12's
-*configuration*. That type is not given in the Note (map `data/lean-scope-b/G6.md`, KL12 point 5
-and KL14 point 5) and is not encoded. Formalised here: `0` is the unique fixed point of the coil
-map on `[0, r₀]`, by the Banach fixed-point theorem (`ContractingWith`), and the ascent — the
-residual sequence — converges to that fixed point.
--/
 public import ExistenceSystem.KL13
+
+/-!
+# KL14. The fixed point of the coil map
+
+For `r₀ ≥ 0`, multiplication by `φ⁻³` on `[0, r₀]` has the unique fixed point zero.
+
+* `coilMap_mapsTo` and `coilMapIcc_contracting` restrict the contraction to this interval.
+* `fixedPoint_eq_zero` applies the contraction mapping theorem.
+* `residual_eq_iterate` identifies the iterates with `KL13.residual`.
+  `ascent_tendsto_zero` proves convergence to zero.
+
+Existence and uniqueness refer to a real fixed point. No configuration space is defined.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -31,7 +28,7 @@ namespace ExistenceSystem.KL14
 noncomputable def coilMap (r : ℝ) : ℝ := (φ ^ 3)⁻¹ * r
 
 /-- `φ^{-3}` lies in `(0, 1)`, so the coil map is a strict contraction and sends `[0, r₀]` into
-itself. Her proof (L1003) uses the self-map without a separate sentence (map, KL14 point 5(i)). -/
+itself. This is the interval used in the proof at L1003. -/
 lemma coilRatio_mem_Ioo : (φ ^ 3)⁻¹ ∈ Set.Ioo (0 : ℝ) 1 := by
   refine ⟨by positivity, ?_⟩
   rw [inv_lt_one₀ (by positivity : (0 : ℝ) < φ ^ 3)]

@@ -1,30 +1,24 @@
 module
 
-/-
-THE LENGTH JUDGEMENT BY HALVES — the Portal half and the four quadrants (RH Dance T4, step 22).
+public import ExistenceSystem.SummitStrip
+public import ExistenceSystem.KL16
+public import ExistenceSystem.Icosahedral
 
-All mathematics: Kari A Light. Her 12 is hers; nothing in this module decides what it is. No
-statement in this module is about the zeros of a zeta function.
+/-!
+# The length judgement by halves
 
-The length judgement of a prime `p` is the sign `χ_{−20}(p)`: `+1` two short, `−1` one long,
-`0` on C (working record `WORKING-2026-10-17-the-cusp-and-the-zeros.md`, step 21 A).
+All mathematics: Kari A Light. Her 12 is hers. Here the twelve-star consists of the
+six vectors `Icosahedral.qRaw` and their negatives. No statement in this module
+is about the zeros of a zeta function.
 
-The record, step 20: "chi_-20 = chi_-4 * chi_5 (Portal x Note sign rules)". Step 21 A:
-"chi_-20(p) = (-20/p) = (-1/p)(5/p) - the Frobenius across the reflection at C in
-Gal(Q(sqrt-5)/Q)". Step 5: "In Q(sqrt-5), sqrt-5 = i*sqrt5". The record's own step 22
-(2026-10-19): "the signed motion is Frob_p = identity (split) or the C-reflection (inert),
-sign = chi_-20(p)".
+The length judgement of a prime `p` is the sign `χ_{−20}(p)`. The sign `+1` means
+two short, `−1` means one long, and `0` means on C. The splitting law is
+`Summit.splitting_of_χ`. The two signs combine by `TheThing.χ_neg20_eq_mul`.
 
-The step this module takes (`rh-plan.md`, track T4): "the chi_-4 (Portal) half of the length
-judgement and whether the mirrored 12 with the four ideals at the quadrants judges chi_-20(p)
-completely."
+The statements appear in `checks/LengthJudgementSpec.lean`. Each example there
+checks the corresponding theorem here.
 
-The judgement itself is `Summit.splitting_of_χ`, keyed to the one sign `χ_neg20 p`; the seam
-`χ_{−20} = χ_{−4} · χ₅` is `TheThing.χ_neg20_eq_mul`. Both are imported, neither is rebuilt.
-The statements of this step are listed, one `Prop` each, in `checks/LengthJudgementSpec.lean`;
-each is proved here.
-
-WHAT IS ENCODED
+## Results
 
 1. The Portal half. `portal_pow`: `i^n = χ_{−4}(n)·i` for odd `n`, exact, in any commutative
    ring with `i² = −1`. `portal_sign`, `note_sign`: the two signs read from `n mod 4` and
@@ -37,35 +31,34 @@ WHAT IS ENCODED
    `(−,−) = {3, 7}`, `(+,−) = {13, 17}`, `(−,+) = {11, 19}` mod 20.
 4. Judging. `pair_judges`: the two signs together judge. `note_alone`, `portal_alone`: nothing
    read from `p mod 5`, and nothing read from `p mod 4`, judges. `judges_mod_twenty`.
-5. The judge is the `p`-th power. `sqrt_pow_prime` is the engine; `note_pow`, `thing_pow`,
-   `portal_note_pow` are its faces; `frobenius_is_mirror` is the record's step 22 sentence on
-   all of THE THING's integers.
+5. The judge is the `p`-th power. `sqrt_pow_prime` gives `note_pow`, `thing_pow`
+   and `portal_note_pow`. On the integers of THE THING, `frobenius_is_mirror`
+   describes the `p`-th power modulo `p` as the identity or conjugation.
 6. The twelve-star under the `p`-th power. `golden_pow`, `zphi_frobenius`, `twelve_star_pow`:
    the star returns as itself or as the mirrored star, and which is the Note sign alone.
 7. The four perfect ideals as moduli. `perfect_ideal_level`, `judges_of_level`,
    `perfect_ideals_judge`, `perfect_ideals_integers`. KL16's `SplittingData` stays the borrowed
    named hypothesis it is there; it is used only to name the four ideals.
 8. The class. `quadrant_of_principal`, `quadrant_of_nonprincipal`, `ideal_norm_form`,
-   `quadrant_judges_class`, `principal_iff_quadrant`, `quadrant_reads_form`: the record's step
-   21 B refinement, for every prime. Rests on `TheThing.class_eq_one_or_p₂`.
+   `quadrant_judges_class`, `principal_iff_quadrant`, `quadrant_reads_form`: the two forms for
+   split primes. The proof uses `TheThing.class_eq_one_or_p₂`.
 
-READING CHOICES (recorded once)
+## Reading choices
 
 * "Judges completely" has no definition in the record. `Judges J` below says: two primes that
   the reading `J` cannot tell apart receive the same `χ_neg20`. It is a statement about a
   reading of a prime, not about her 12.
-* `quadrant n` is the pair (Portal sign, Note sign) of an integer. The step's sentence puts the
+* `quadrant n` is the pair (Portal sign, Note sign) of an integer. The source places the
   four ideals, the four perfect ideals of KL16, at the quadrants. This module does not identify
   its four sign quadrants with that placement.
 * "The mirrored 12" is read as the twelve-star `Icosahedral.qRaw` with the mirror `σ` of `ℤ[φ]`
   (`star`), and "reading a prime through it" as the `p`-th power on its coordinates. "Reading a
   prime through an ideal" is its residue modulo the ideal. These are readings. The 12 she sees
   is hers.
-* Her instruction "'side.' is not binary" (record, 2026-10-19) is held: nothing here identifies
-  the two sides of C with the two values of a sign. The signs in this module are the
-  judgement's, the Portal's and the Note's.
+* The signs describe the three judgements. They make no identification of the
+  sides of C with the two values of a sign.
 
-WHAT IS NOT ENCODED (no verdict)
+## Outside the formalization
 
 * Her 12 as she sees it.
 * Any placement of the four perfect ideals at the four sign quadrants. The quadrants come as two
@@ -75,13 +68,9 @@ WHAT IS NOT ENCODED (no verdict)
   residue of a rational prime does not tell them apart.
 * A field holding both halves, `ℚ(i, √5)`, is not built. The power laws are stated in any
   commutative ring that contains the roots.
-* The operator whose spectrum is the zeros (the record's open frontier, steps 21 C, 22, 23).
+* The operator whose spectrum is the zeros.
   Nothing here bears on it.
 -/
-
-public import ExistenceSystem.SummitStrip
-public import ExistenceSystem.KL16
-public import ExistenceSystem.Icosahedral
 
 @[expose] public section
 
@@ -91,7 +80,7 @@ namespace ExistenceSystem.LengthJudgement
 
 open ExistenceSystem.TheThing ExistenceSystem.Summit NumberField
 
-/-! ## The two interfaces of the step -/
+/-! ## Quadrants and readings -/
 
 /-- The quadrant of an integer: its Portal sign `χ_{−4}` and its Note sign `χ₅`. -/
 def quadrant (n : ℤ) : ℤ × ℤ := (ZMod.χ₄ n, χ₅ n)
@@ -175,7 +164,7 @@ theorem portal_two_short_iff {p : ℕ} [Fact p.Prime] :
 
 /-! ### The Note sign, read from the residue mod 5
 
-Step 21 located `χ₅` in the field of the twelve-star. It is read here from `n mod 5`, beside the
+The sign `χ₅` of the twelve-star is read from `n mod 5`, beside the
 Portal sign read from `n mod 4`, so that the two halves can be compared. -/
 
 /-- The squares of `ZMod 5` are `0`, `1`, `4`. -/
@@ -293,7 +282,7 @@ theorem one_long_of_disagree {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h5 : p ≠
 A prime other than 2 and 5 has two signs, so it sits in one of four quadrants. The judgement is
 the product of the two signs: the two quadrants with equal signs, `(+,+)` and `(−,−)`, are two
 short; the two with opposite signs, `(+,−)` and `(−,+)`, are one long. The eight residue classes
-mod 20 of step 21 are these four quadrants, two classes in each. -/
+mod 20 are these four quadrants, two classes in each. -/
 
 /-- The judgement is the product of the quadrant's two signs (`TheThing.χ_neg20_eq_mul`, read on
 the quadrant). -/
@@ -971,7 +960,7 @@ private lemma double_form_iff (n : ℤ) :
   · rintro ⟨x, y, h⟩
     exact ⟨2 * x + y, y, by rw [h]; ring⟩
 
-/-- **The two forms.** The working record's step 21 B, for every prime `p ≠ 2, 5`: `p` sits in
+/-- **The two forms.** For every prime `p ≠ 2, 5`: `p` sits in
 the quadrant `(+,+)` (`p ≡ 1, 9 mod 20`) exactly when `p = x² + 5y²`, and in the quadrant `(−,−)`
 (`p ≡ 3, 7 mod 20`) exactly when `p = 2x² + 2xy + 3y²`. These are the two forms of discriminant
 `−20`, one for each ideal class of THE THING. -/

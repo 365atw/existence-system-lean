@@ -1,17 +1,21 @@
 module
 
-/-
-KL3 — the indifference theorem, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Only the mathematics of the potential is formalised: the values at the branches, the stationary
-points, and the minimizer set. The prose words "least-action drive", "provably indifferent",
-"exogenous", and the cusp step of §3.3 are not encoded.
--/
 public import Mathlib
+
+/-!
+# KL3. Equal minima of a quartic potential
+
+For `r > 0`, the global minima of `V r x = x⁴ / 4 − r x² / 2` are exactly `±√r`.
+
+* `V_branches` gives the common value `−r² / 4`.
+* `critical_set` identifies the stationary points as `0`, `√r` and `−√r`.
+* `V_add_depth` completes the square. `minimizers_eq` and `minimizers_ncard`
+  give the minimizer set and its size.
+
+The proof concerns the potential alone. It does not choose between the branches.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

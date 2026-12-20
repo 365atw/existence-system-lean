@@ -1,112 +1,27 @@
 module
 
-/-
-KL7 — The non-collapse / under-determination theorem (§4.8), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS. All mathematics: Kari A Light (K-A-R-I).
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that
-file. Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L98 (front-matter list form), verbatim:
-"**KL7 — The non-collapse theorem.** The free direction cannot be recovered as a disguised
-optimum: arg min_w J is all of E_⊥, the mixed Hessian block vanishes identically *as a function*
-and not merely at a point, so no implicit-function route runs from the determined variable to the
-free one — and no admissible perturbation can create one without making φ rational. *Proved in
-§4.8. Rests on the Closure Transfer Lemma (KL21) and the Admissibility Lemma (KL22).*"
-
-Note L697 (§4.8, the collapse diagnosis), verbatim:
-"Every prior attempt at co-instantiating a free selection with a least-action descent put the free
-quantity and the optimized quantity **in the same space**. Then any candidate free value f lies in
-the domain of J; J(f) varies; any nonzero coupling makes f an implicit function of the determined
-variable, f=f*(η); and the "freedom" evaporates into an arg-extremum in disguise. That is what
-collapsing into optimisation means, and it is what killed every previous route."
-
-Note L701 (the exact statement), verbatim:
-"> Every uniform w **is** a global minimizer of J. The whole three-torus is argmin: arg min_w J=E_⊥.
-Minimization does not select w; it **under-determines** w by three continuous parameters. As a
-selector, "arg min" here carries **exactly zero bits.**"
-
-Note L703, verbatim:
-"This is precisely the structure of the indifference theorem of §3. There, V(+√r)=V(−√r)=−r²/4 and
-arg min={+,−}: *both* branches are minimizers … *the minimizer set has more than one element, so
-minimizing is not a selection rule.* The construction reproduces that faithfully, with the
-two-element set replaced by a three-torus."
-
-Note L705–L710 (the FOUR independent reasons it cannot collapse, KL7), verbatim:
-"**Four independent reasons it cannot collapse (KL7).**
-1. **Linear-algebraic.** E_∥ and E_⊥ are literal orthogonal complements in ℝ⁶: AAᵀ=I, P_∥P_⊥ᵀ=0
-   exactly.
-2. **Arithmetic — the decisive one.** By the Closure Transfer Lemma the phason phase factor cancels
-   *identically* in every invariant of J, at every order. Consequently ∂²J/∂η∂w≡0, ∂²J/∂μ∂w≡0,
-   ∂²J/∂w_k∂w_l≡0 — **everywhere on configuration space, not merely at the critical point.** The
-   Hessian at the ordered state is block diagonal: positive-definite in (η,μ,the 15 stiff relative
-   phases) and **exactly zero** in the 3×3 phason block. Because the mixed block is zero *as a
-   function* and not *as a value at a point*, **there is no implicit-function-theorem route from η
-   to w; w cannot be solved for.** Equivalently and more strongly: J factors as
-   J(|n|,|m|,stiff relative phases,∇w), with uniform w simply **absent** from its domain of
-   dependence. … **It is indifferent because it cannot see the variable.** That is a projection,
-   not a degenerate Hessian eigendirection.
-3. **Representation-theoretic.** Γ₃⊗Γ₃' has character (9,−1,−1,0,1), since φ(1−φ)=φ−φ²=−1. Its inner
-   product with the trivial character is (1/60)[9−12−12+0+15]=0: **no identity component**, and
-   Γ₃⊗Γ₃'=Γ₄⊕Γ₅. So no invariant bilinear coupling of a parallel vector to a perpendicular vector
-   exists. **Because E_∥ and E_⊥ carry the two *inequivalent* three-dimensional irreps, the free
-   direction cannot be an arg-extremum of the least-action functional.** …
-4. **No perturbation can reintroduce it.** Any admissible term added to J must be invariant under
-   physical-space translation, hence built from monomials with ∑π_∥(G)=0, hence (Lemma 1) with
-   ∑G=0, hence perpendicular-closed, hence w-independent. To write a w-dependent local term one
-   would need a physical-space closure that is *not* a lattice closure. There is none. **The only
-   way to make the phason selectable is to make φ rational — that is, to destroy the quasicrystal.**"
-
-────────────────────────────────────────────────────────────────────────────────────────────────
-Reading choices and scope (the map `data/lean-scope-b/G4.md`, §"KL7 — The non-collapse theorem",
-l.110–224; coverage `coverage.md` I-092 … I-098).
-
-The module is deep in the architecture sense: a small interface — the under-determination theorems
-and the four reasons — with the heavy machinery (the ℤ⁶ lattice arithmetic, the A₅ character table,
-Mathlib's calculus and orthogonal-complement theory) sitting behind it in the imported modules. It
-leverages them; it does not rebuild them (leaves-first).
-
-* **J is not built here.** The Note's energy `J` (U28/U29, §4.4–§4.5) — its field content, its
-  moduli, its 21 phases, its 15 stiff relative-phase combinations — is out of scope (the map, G4
-  §"KL7" item 2; it is "the heavier alternative … U28 territory"). The geometry of reason 2 is
-  therefore stated at the generality the argument lives at: an abstract energy `J : E → ℝ` on a real
-  normed space, with the free directions carried as a subspace `Eperp : Submodule ℝ E`, and KL6's
-  invariance `J(x+w)=J(x)` for `w ∈ Eperp` carried as the EXPLICIT HYPOTHESIS `hInv` (never proved,
-  never an axiom) — exactly as KL19 carries its borrowed local-isomorphism premise. KL6 (No-Pinning)
-  is an *inferred* dependency (the map, G4 §"KL7" item 3) and is not pulled in; `hInv` is the one
-  fact about `J` the geometry consumes, and §4 below shows term-by-term why it holds.
-
-* **The positive-definite (η,μ,15 stiff) block is NOT built** (reason 2, l.708). The map records
-  (G4 §"KL7" items 2, 5) that the (η,μ) second derivative "is not shown on the page … a fact about
-  layout", hundreds of lines on top of U29/U30. Only the *phason* block — "**exactly zero** … as a
-  function" — is in scope; it is what the collapse argument turns on.
-
-* **"make φ rational" (l.710) is prose, not built** (the map, G4 §"KL7" item 5, "Not formalisable as
-  written"): no family in which the star's ratio varies is defined in the Note. Reason 4's
-  formalisable kernel is KL21/KL22 for the *actual* star, and that is what §4 proves: an admissible
-  (physical-translation-invariant) term closes in ℤ⁶ (KL22, `admissible_iff_closure`), so its
-  perpendicular/phason phase is dragged to the trivial one (the π_⊥-mirror of KL20, carried on main
-  as `KL21.no_integer_relation_perp`), hence the term is w-independent.
-
-* **Record notes, hers, carried and NOT resolved** (the map, G4 §"KL7" item 5): **H5(a)** (l.701's
-  "arg min_w J = E_⊥" beside the compact-torus reading §6.6 needs — here the free locus is `Eperp`,
-  a subspace, not the torus `T³`); **D3** (reason 4's "No perturbation can reintroduce it." against
-  §8 item 6); **D1 / H7-D1** ("free direction", "selector"). The ledger lists KL7 in the
-  impossibility family ("the disguised optimum").
-
-* **Borrowed, her marking (A7, l.1130):** Schur's lemma, which reason 3 invokes to turn "no identity
-  component" into "no invariant coupling". Reason 3 here states the character arithmetic
-  (1/60)[9−12−12+0+15]=0 and reuses the merged `IcosahedralRep` (`charInner_chi3_cross`); the Schur
-  step is borrowed prose, not reproved here.
-
-Structure. §1 the under-determination geometry (reason 2's engine), abstract on `hInv`; §2 reason 1
-(orthogonal complements); §3 reason 3 (the character); §4 reasons 2 & 4 (the closure engine on
-KL21/KL22).
--/
 public import Mathlib
 public import ExistenceSystem.KL21
 public import ExistenceSystem.KL22
 public import ExistenceSystem.IcosahedralRep
+
+/-!
+# KL7. The Non-Collapse Theorem
+
+An energy invariant under translation by a subspace is constant on each of its cosets.
+
+* `constant_on_free` and `factorsThrough_quotient` use the invariance hypothesis `hInv`.
+  For differentiable energies `mixed_hessian_block_vanishes` also gives zero mixed derivative.
+* `par_perp_inner_zero` gives orthogonality. `no_identity_component` computes a character
+  inner product. The inference about equivariant couplings requires Schur's lemma.
+* `physical_iff_phason` identifies physical and phason invariance for a single monomial.
+  `no_admissible_perturbation_selects` uses physical invariance to obtain trivial phason phase.
+
+The abstract energy and the monomial calculation are separate. No sum of physical
+terms defining the energy is constructed here.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -116,9 +31,8 @@ namespace ExistenceSystem.KL7
 
 /-! ## §1. The under-determination geometry (Note L701, reason 2, l.708)
 
-`J : E → ℝ` is an abstract energy on a real normed space; `Eperp` is the free subspace `E_⊥`; and
-`hInv` is KL6's invariance `J(x+w)=J(x)` for `w ∈ Eperp` (carried, not proved — §4 shows why it
-holds term by term). Everything in this section is a consequence of `hInv` alone. -/
+The hypothesis `hInv` states that the energy `J` on a real normed space is invariant
+under translations by vectors in `Eperp`. Section 4 treats individual monomials. -/
 
 section Geometry
 
@@ -216,8 +130,7 @@ end Geometry
 
 "E_∥ and E_⊥ are literal orthogonal complements in ℝ⁶: AAᵀ=I, P_∥P_⊥ᵀ=0 exactly." Stated at the
 generality it lives at: a subspace `Epar` of a real inner-product space and its orthogonal
-complement `Eparᗮ = E_⊥`. (The merged `Icosahedral` module carries the concrete `AAᵀ=I` —
-`A_mul_transpose` — for the actual star; that is U18/G2, not rebuilt here.) -/
+complement `Eparᗮ = E_⊥`. For the concrete star, see `Icosahedral.A_mul_transpose`. -/
 
 section Reason1
 
@@ -242,7 +155,7 @@ end Reason1
 character is (1/60)[9−12−12+0+15]=0: **no identity component** … So no invariant bilinear coupling
 of a parallel vector to a perpendicular vector exists."
 
-Reuses the merged `IcosahedralRep` (its `chi3`/`chi3'` are Γ₃/Γ₃' on A₅'s five classes, `charInner`
+This uses `IcosahedralRep` (its `chi3`/`chi3'` are Γ₃/Γ₃' on A₅'s five classes, `charInner`
 is the (1/60)∑|class|χψ inner product). The tensor character is the product `chi3·chi3'`. -/
 
 section Reason3
@@ -266,12 +179,9 @@ theorem tensorChar_values :
   · show (0 : K) * 0 = 0; ring
   · show (-1 : K) * -1 = 1; ring
 
-/-- **Note L709 ("Its inner product with the trivial character is (1/60)[9−12−12+0+15]=0: no
-identity component").** The multiplicity of the trivial representation in `Γ₃⊗Γ₃'` is zero — the
-tensor product contains no identity component. It is `⟨χ₃·χ₃', 1⟩ = ⟨χ₃, χ₃'⟩`, which the merged
-`IcosahedralRep.charInner_chi3_cross` computes as `0`; concretely `(1/60)[9−12−12+0+15]=0`. Since
-`E_∥` and `E_⊥` carry the *inequivalent* irreps `Γ₃`, `Γ₃'`, no invariant bilinear coupling exists
-(the Schur step, A7, borrowed). -/
+/-- "Its inner product with the trivial character is (1/60)[9−12−12+0+15]=0"
+(Note L709). The proof uses `IcosahedralRep.charInner_chi3_cross`. The interpretation
+as a statement about invariant couplings uses Schur's lemma beyond this calculation. -/
 theorem no_identity_component : charInner tensorChar (fun _ => 1) = 0 := by
   have h : charInner tensorChar (fun _ => (1 : K)) = charInner chi3 chi3' := by
     unfold charInner tensorChar
@@ -280,19 +190,15 @@ theorem no_identity_component : charInner tensorChar (fun _ => 1) = 0 := by
 
 end Reason3
 
-/-! ## §4. Reasons 2 & 4 — the closure engine (Note L708, L710)
+/-! ## §4. Reasons 2 and 4. Closure of reciprocal indices (Note L708, L710)
 
 Reason 2: "By the Closure Transfer Lemma the phason phase factor cancels *identically* in every
 invariant of J." Reason 4: "Any admissible term … hence (Lemma 1) ∑G=0, hence perpendicular-closed,
 hence w-independent."
 
-The uniform phason shift acts on an amplitude by `n_G ↦ n_G e^{iπ_⊥(G)·w}` — the π_⊥-mirror of the
-physical translation of KL22. This section builds the phason phase factor and proves: a monomial is
-phason-invariant for *every* `w` iff its reciprocal indices close in ℤ⁶ (`∑ G = 0`), using the
-π_⊥-mirror of the Star Independence Lemma carried on main as `KL21.no_integer_relation_perp` (as
-KL22 uses the π_∥ version `KL20.no_integer_relation`). Admissibility (physical-translation
-invariance, KL22's `admissible_iff_closure`) therefore drags phason invariance along: every
-admissible term is w-independent, so no admissible perturbation can make the phason selectable. -/
+A monomial has trivial phase under every uniform phason shift precisely when its
+reciprocal indices sum to zero in `ℤ⁶`. KL22 gives the same criterion for physical
+translations. -/
 
 section Reason2and4
 
@@ -330,11 +236,10 @@ theorem phasonPhase_eq {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (w : Fin 3 → 
   rw [← Complex.exp_sum, ← Finset.mul_sum, ← Complex.ofReal_sum,
     piPerp_sum, sum_dotProduct]
 
-/-- **Note L710 ("perpendicular-closed, hence w-independent"), and reason 2 ("cancels identically").**
-A monomial's phason phase factor is trivial for *every* uniform phason shift `w` iff its reciprocal
-indices close exactly in ℤ⁶ (`∑_m G_m = 0`). The analytic step is `KL22.phase_trivial_iff`
-(`e^{ik·w}=1 ∀w ⟺ k=0`); the arithmetic step `π_⊥(∑G)=0 ⟺ ∑G=0` is the π_⊥-mirror of KL20, carried
-on main as `KL21.no_integer_relation_perp`. -/
+/-- "perpendicular-closed, hence w-independent" (Note L710).
+By `KL22.phase_trivial_iff`, the phase is trivial for every shift exactly when the
+perpendicular projection of the index sum vanishes. By `KL21.no_integer_relation_perp`,
+this is equivalent to vanishing of the index sum itself. -/
 theorem phasonPhase_trivial_iff_closure {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) :
     (∀ w : Fin 3 → ℝ, phasonPhase c w = 1) ↔ (∑ m, c m) = 0 := by
   constructor

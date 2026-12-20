@@ -1,34 +1,23 @@
 module
 
-/-
-KL20 — the Star Independence Lemma, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS.
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L124 (front matter) and L266 (taxonomy), verbatim:
-"**KL20 — the Star Independence Lemma.** π_∥ restricted to ℒ is injective; equivalently
-E_⊥ ∩ ℒ = {0}. The twelve-vector star admits no integer relation. Engine: irrationality of φ."
-
-Note L647 (Lemma 1): "π_∥ restricted to ℒ is injective; equivalently E_⊥ ∩ ℒ = {0}."
-Note L649 (proof): "Suppose ∑ nᵢQᵢ = 0 with n ∈ ℤ⁶. The coordinates of the Qᵢ lie in ℤ[φ] and
-the nᵢ are rational integers, so applying σ termwise gives ∑ nᵢQᵢ^⊥ = 0 as well. Hence
-∑ nᵢGᵢ = 0 in ℝ⁶. But π_∥ ⊕ π_⊥ is a linear isomorphism of ℝ⁶ (§4.1, determinant 40√5 ≠ 0),
-so n = 0."
-
-The proof here is the proof there, over the merged star module (`ExistenceSystem.Icosahedral`):
-`piParallel`/`piPerp` are π_∥/π_⊥ on a coefficient vector `∑ cᵢ qVecᵢ`, `rawM` is the
-unnormalised embedding whose determinant is `40√5` (`det_rawM`, §4.1), `lattice` is ℒ = A(ℤ⁶),
-and `Quadratic.embedPhi`/`embedPsi` are the two real embeddings of ℚ(√5). The engine — φ
-irrational — enters once, as `Quadratic.embedPhi_injective` (`LinearIndependent ℤ ![1, φ]`),
-which is "applying σ termwise" of the Note's proof.
-
-Not encoded, by the map `data/lean-scope-b/report.md` (KL20, G2) and the Note's own marking:
-the cut-and-project reading of injectivity (A defining condition, Baake–Moody–Richard–Sing [67],
-"Established, cited, never claimed", Note L272); the numerical census of Appendix A.2.
--/
 public import ExistenceSystem.Icosahedral
+
+/-!
+# KL20. The Star Independence Lemma
+
+The six vectors `Qᵢ` admit no nonzero integer relation.
+
+* `sigma_transfer` sends a vanishing integer combination to its conjugate using
+  the two real embeddings of ℚ(√5).
+* `joint_vanishing` uses invertibility of the combined six-dimensional matrix.
+  Together these facts give `no_integer_relation`.
+* `parProj_injOn_lattice` states injectivity of the parallel projection on the lattice.
+
+The restriction to integer coefficients is essential to the conjugation argument.
+The full twelve-star also includes the six negatives.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -39,7 +28,7 @@ namespace ExistenceSystem.KL20
 
 open ExistenceSystem.Icosahedral ExistenceSystem.Quadratic
 
-/-! ## The engine: applying σ termwise (Note L649) -/
+/-! ## Applying σ termwise (Note L649) -/
 
 /-- π_∥ of an integer coefficient vector is `embedPhi` of a single element of ℚ(√5):
 `∑ᵢ nᵢ qVecᵢ k = ι_φ(∑ᵢ nᵢ · (qRawᵢ k))`. -/
@@ -117,10 +106,9 @@ theorem joint_vanishing (c : Fin 6 → ℝ)
 
 /-! ## KL20: the star admits no integer relation -/
 
-/-- **KL20, the Star Independence Lemma (Note L647, Lemma 1).** The twelve-vector icosahedral
-star admits no integer relation: if `∑ᵢ nᵢ Qᵢ = 0` with `n ∈ ℤ⁶` (π_∥ of the integer
-combination vanishes), then `n = 0`. Equivalently, π_∥ restricted to ℒ is injective. Note L649.
-Engine: irrationality of φ. -/
+/-- The Star Independence Lemma (Note L647–L649). A relation `∑ᵢ nᵢ Qᵢ = 0`
+with six integer coefficients forces every `nᵢ` to vanish. The vectors `−Qᵢ` in
+the twelve-star are represented by negative coefficients. -/
 theorem no_integer_relation (n : Fin 6 → ℤ)
     (hpar : piParallel (fun i => (n i : ℝ)) = 0) : n = 0 := by
   have hperp := sigma_transfer n hpar

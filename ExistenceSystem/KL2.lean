@@ -1,29 +1,21 @@
 module
 
-/-
-KL2 — the obstruction, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS (§2.1).
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-§2.1: "an exact algebraic characterisation of phi = a construction in which phi is an exact root".
-Such a construction carries the minimal polynomial `x² − x − 1`.
-
-Note l.360: "any two exact algebraic characterisations of phi agree at phi by necessity -- a theorem about Q(sqrt5), not a coincidence."
-
-Her field `ℚ(√5)` is `ExistenceSystem.Quadratic.K` (`QuadraticAlgebra ℚ 1 1`), the carrier KL27
-uses. φ is its generator `ω` (`ω² = 1 + ω`); `Quadratic.embedPhi` sends `ω` to Mathlib's
-`Real.goldenRatio`.
-
-Reading (Note l.358): "`φ` has minimal polynomial `x² − x − 1` over `ℚ` (irreducible by Selmer's
-irreducibility theorem (A3), or by inspection at `n = 2`)". The inspection route is the one
-formalised here: degree 2, no rational root, reusing `Quadratic.no_rational_root`.
-
-This file closes the two-exact-functionals question only. Free selection is not encoded.
--/
-
 public import ExistenceSystem.Quadratic
+
+/-!
+# KL2. The minimal polynomial of the golden ratio
+
+Every rational polynomial vanishing at the generator `ω` of `ℚ(√5)` has `X² − X − 1` as a factor.
+
+* `minpoly_omega` proves this is the minimal polynomial by excluding rational roots.
+  `minpoly_phi` gives the corresponding result for the real golden ratio.
+* `carries_minpoly` states divisibility for an `IsExactAlgebraicCharacterisation`.
+* `agree` states that two such polynomials agree at `ω`. Both evaluate to zero by definition.
+
+The obstruction in §2.1 of the Note concerns polynomial characterizations only.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 

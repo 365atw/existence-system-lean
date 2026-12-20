@@ -1,14 +1,13 @@
 module
 
 /-
-Lucas numbers, shared by the Layer-0 modules and by KL18 / KL27.
+Lucas numbers and the two conjugate roots of x² = x + 1.
 
 Note L1061: "The fold of the two conjugate faces is an exact whole number,
 φⁿ + σ(φ)ⁿ = Lₙ, the Lucas numbers [Lucas 1878]."
 Reference [68] (L1407): "The identity φⁿ + σ(φ)ⁿ = Lₙ".
 
-The map (G6, "B-LF") records that Mathlib has no Lucas numbers. This module is that
-definition, `L₀ = 2`, `L₁ = 1`, `Lₙ₊₂ = Lₙ₊₁ + Lₙ`, and the identity over ℝ.
+This module defines `L₀ = 2`, `L₁ = 1`, `Lₙ₊₂ = Lₙ₊₁ + Lₙ` and proves the identity over ℝ.
 The coil reading `n = 3k` stays in KL18; it is not rebuilt here.
 -/
 public import Mathlib

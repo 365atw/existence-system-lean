@@ -1,58 +1,23 @@
 module
 
-/-
-KL22 — The Admissibility Lemma (Lemma 2, §4.6), from THE EXACT AND FREE SYSTEM —
-AN EXISTENCE SYNTHESIS. All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that
-file. Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Note L128 (front-matter list form), verbatim:
-"**KL22 — The Admissibility Lemma.** Under a physical-space translation every monomial acquires a
-phase factor, so invariance under *every* translation forces its wavevectors to close in ℤ⁶.
-**Every term J may contain, at any order, is therefore indexed by an exact integer relation
-upstairs — and nothing else may appear.** The admissible terms are counted in the six-dimensional
-lattice, where the counting is finite and exact; that is what makes the No-Pinning Theorem an
-identity at every order rather than a property of a truncation. *Proved in §4.6.*"
-
-Note L659 (Lemma 2, body and proof), verbatim:
-"**Lemma 2 — The Admissibility Lemma (KL22).** Under a physical translation r ↦ r+u,
-n_G ↦ n_G e^{iπ_∥(G)·u}, so a monomial ∏_m n_{G_m} acquires the factor exp[iπ_∥(∑_m G_m)·u].
-Invariance for **all** u ⟺ π_∥(∑ G_m)=0 ⟺ (Lemma 1) ∑_m G_m=0 in ℤ⁶. **So every term in J, at
-every order, is indexed by an exact integer relation in ℤ⁶. Nothing else can appear.** ∎"
-
-Note L615 (the boxed restatement), verbatim:
-"**Every term in J is indexed by a relation ∑ G=0 in ℤ⁶; nothing else may appear.** This is
-Lemma 2 of §4.6, and it is why the theorem there is exhaustive rather than a property of a
-truncation."
-
-Reading choices and scope (map `data/lean-scope-b/G2.md`, KL22, §"KL22", l.204–266):
-
-* "Lemma 1" of her proof is **KL20**, the Star Independence Lemma (π_∥ restricted to ℒ is
-  injective). This module rests on it — the single step "π_∥(∑ G_m)=0 ⟺ ∑_m G_m=0 in ℤ⁶" is
-  `ExistenceSystem.KL20.no_integer_relation`, reused. The Note names KL6 (No-Pinning) as this
-  lemma's *consumer* (L96); KL6 is not a dependency and is not pulled in.
-
-* **The carrier.** The Note's `J` (L598–L609) is a polynomial in the shell amplitudes `n_i, m_a`
-  plus an elastic density in gradients of `u, w`; the map records (G2 §5) that the definition of
-  "a term J may contain, at any order" — the variable set and whether "any order" is every
-  polynomial degree or a power series — is not fixed in the Note and is U28/G4 territory. This
-  module therefore does not build `J`. It formalises the lemma's argument at the generality her
-  proof is written in: a **term** is a monomial `∏_m n_{G_m}` carried by a finite family
-  `G : Fin M → (Fin 6 → ℤ)` of reciprocal indices — each `G_m` a lattice vector of ℒ = A(ℤ⁶),
-  named by its integer coordinates upstairs (so a conjugate amplitude `n_{G}^*` is the index `-G`,
-  and "any order" is any `M`). The map notes the gradient terms of `f_el` "fall outside this
-  lemma's argument"; they are not monomials in `n_G` and are not in scope here.
-
-* `π_∥` is `ExistenceSystem.Icosahedral.piParallel`, π_∥ on a coefficient vector `c` (a point of
-  E_∥ ≅ ℝ³). The translation `r ↦ r+u` acts on an amplitude by `n_G ↦ n_G e^{iπ_∥(G)·u}`
-  (`ampPhase`); the monomial's acquired factor is their product (`monoPhase`), which `monoPhase_eq`
-  identifies with `exp[iπ_∥(∑_m G_m)·u]` — her "a monomial ∏_m n_{G_m} acquires the factor". The
-  analytic step "invariance for all u ⟺ π_∥(∑ G_m)=0" is `phase_trivial_iff`
-  (`e^{ik·u}=1 ∀u ⟺ k=0`). The arithmetic step is KL20.
--/
 public import Mathlib
 public import ExistenceSystem.KL20
+
+/-!
+# KL22. Translation invariance and integer closure
+
+A reciprocal monomial has phase 1 for every physical translation exactly when its
+indices sum to zero in ℤ⁶.
+
+* `monoPhase_eq` writes the product phase as one exponential.
+* `phase_trivial_iff` shows that a phase trivial on every translation has zero wavevector.
+* `piParallel_zero_iff_closure` uses KL20 to recover the integer relation.
+  `admissible_iff_closure` combines these implications.
+
+The criterion tests a single finite tuple of reciprocal indices, at any order.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -102,8 +67,8 @@ theorem monoPhase_eq {M : ℕ} (c : Fin M → (Fin 6 → ℤ)) (u : Fin 3 → �
 /-! ## The analytic step: a phase trivial for every translation has zero wavevector (Note L659) -/
 
 /-- **Note L659, "Invariance for all u ⟺ π_∥(∑ G_m)=0".** A plane-wave phase `e^{ik·u}` is `1` for
-every physical translation `u` iff its wavevector `k` vanishes. The forward direction is the
-engine: scaling `u` along a coordinate forces each component of `k` to zero. -/
+every physical translation `u` iff its wavevector `k` vanishes. For the forward implication, scale
+`u` along one coordinate at a time to force each component of `k` to zero. -/
 theorem phase_trivial_iff (k : Fin 3 → ℝ) :
     (∀ u : Fin 3 → ℝ, Complex.exp (Complex.I * (↑(k ⬝ᵥ u) : ℂ)) = 1) ↔ k = 0 := by
   constructor

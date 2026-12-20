@@ -1,67 +1,25 @@
 module
 
-/-
-KL23 — The Real-Type Two-Rate Theorem, from THE EXACT AND FREE SYSTEM — AN EXISTENCE SYNTHESIS (§6.1).
-All mathematics: Kari A Light.
-
-Source: `THE-NOTE-EDITED.md` (194,868 bytes, 1,539 lines). Line numbers below refer to that file.
-Her words are quoted exactly beside each statement. Nothing of hers is graded here.
-
-Her statement (Note L805–L809):
-
-  L805: "**Two facts about `Γ`, both from Schur, both free.** They are stated and proved together, as
-  one theorem, because it is one lemma applied twice."
-
-  L807: "**The Real-Type Two-Rate Theorem (KL23 — `Γ`a, `Γ`b).** Let `Y=A₅` act on
-  `V=E_∥⊕E_⊥`, the summands carrying the two inequivalent real three-dimensional irreps `Γ₃,Γ₃'`.
-  Let `Γ` be the kinetic coefficient tensor: a `Y`-equivariant element of `V⊗V`, symmetric by Onsager
-  reciprocity [33] — both `u` and `w` are time-even, so the signature is `+1` and `Γ` is symmetric, not
-  antisymmetric — and positive semi-definite by the second law. Then
-  L808: `Γ=Γ_∥ P_∥ ⊕ Γ_⊥ P_⊥,  Γ_∥,Γ_⊥≥0`.
-  L809: **The internal tags `Γ`a and `Γ`b are retained: `Γ`a is `Γ|_{E_⊥}=Γ_⊥·𝟏` — one positive number
-  on the perpendicular block; `Γ`b is the vanishing of the mixed block.**"
-
-Her proof (Note L811): "The mixed block intertwines `Γ₃'` with `Γ₃`. Their characters differ on the class
-`12C₅` (`φ` against `1−φ`), so they are inequivalent and Schur's lemma gives `Hom_Y(Γ₃',Γ₃)=0`; the block
-vanishes, and by symmetry so does its transpose. This half uses equivariance alone — neither Onsager
-symmetry nor positivity … For the diagonal blocks, Schur over `ℝ` gives only that `End_Y` is a real
-division algebra, hence `ℝ,ℂ` or `ℍ`. The Frobenius–Schur indicator settles which:
-`ν(χ)=|Y|⁻¹∑_g χ(g²)=1/60[3+15·3+20·0+12(χ(5A)+χ(5B))]=1/60[48+12]=+1`, the golden ratio cancelling
-because only the sum `χ(5A)+χ(5B)=1` enters — so both twins are of real type, and independently so, since
-a real irreducible module of complex type has even dimension and one of quaternionic type dimension
-divisible by four, while `dim E_⊥=3`. Real type means a unique invariant symmetric bilinear form up to
-scale; each diagonal block is therefore a scalar. ∎"
-
-Reading choices and scope:
-
-* The representations `Γ₃, Γ₃'` and the action of `Y≅A₅` on `ℝ⁶` are, in her Note and in this
-  formalisation, "named … and not constructed" (map §6a; `ExistenceSystem.IcosahedralRep` header). This
-  module reuses that merged character module — the class data, the character values `Γ₃=(3,φ,1−φ,0,−1)`
-  and `Γ₃'=(3,1−φ,φ,0,−1)` (Note L512), and the two character inner products — and adds the
-  Frobenius–Schur indicator computation `ν=+1` that her L811 proof turns on. The concrete orthogonal
-  projections `P_∥=π_∥`, `P_⊥=π_⊥` are built in `ExistenceSystem.Icosahedral`.
-
-* The borrowed results are cited, never claimed, and enter as **explicit named hypotheses**:
-    - **Schur's lemma, A7 (Note L1130):** "A homomorphism between irreducible representations is zero or
-      an isomorphism; an equivariant endomorphism of a real irreducible representation of real type is a
-      scalar. Schur [7]; … Serre [8]." It carries two uses here (Note L516, "One lemma, four doors"): the
-      mixed block vanishes because `Γ₃'≇Γ₃`, and each diagonal block is a scalar because of real type.
-    - **Onsager reciprocity and the second law, A13 (Note L1142):** "The kinetic tensor is symmetric and
-      positive semi-definite …". Positive semi-definiteness of the diagonal blocks is the hypothesis
-      (`secondLaw…`) from which `Γ_∥,Γ_⊥≥0` is discharged. Onsager *symmetry* frames the setup — it is why
-      `Γ` is symmetric, not antisymmetric — but, as her L811 proof notes, the block structure itself "uses
-      equivariance alone — neither Onsager symmetry nor positivity"; the diagonal blocks are scalars by
-      Schur over `ℝ` (real type) with no appeal to symmetry, so symmetry is not carried as a load-bearing
-      hypothesis here. (Its role is her counterfactual L813, which is prose and is not encoded.)
-
-* On the positivity wording, the map (`G3`, §1b(v)) records that "`Γ_∥,Γ_⊥≥0`" (L808) and "one positive
-  number" (L809) are two readings; following the boxed statement L808, this module states `≥ 0` and
-  derives it from the second-law hypothesis. The uniform-sector scope (Note L815: "The statement holds in
-  the uniform sector") is where the equivariance is exact; the counterfactual sentence (L813) is prose and
-  is not encoded. KL17 (L819, same computation) is a separate item.
--/
 public import Mathlib
 public import ExistenceSystem.IcosahedralRep
+
+/-!
+# KL23. The Real-Type Two-Rate Theorem
+
+The two degree-three characters are orthogonal and both Frobenius–Schur indicators equal 1.
+
+* `inequivalent`, `fsIndicator_chi3` and `fsIndicator_chi3'` establish the character identities.
+* `mixed_block_vanishes`, `par_block_scalar` and `perp_block_scalar` use implications
+  whose premises are those identities. For the given blocks, the implications amount to
+  assuming that the mixed blocks vanish and the diagonal blocks are scalar.
+* `two_rate` also assumes positive semidefiniteness on each diagonal block.
+  A nonzero vector in each space then shows that the two scalars are nonnegative.
+
+The group action, equivariance and Onsager symmetry are absent. The inequalities in
+the Note at L808 allow either rate to be zero.
+
+All mathematics: Kari A Light.
+-/
 
 @[expose] public section
 
@@ -73,11 +31,10 @@ open scoped QuadraticAlgebra InnerProductSpace
 
 /-! ## Part A — the Frobenius–Schur indicator `ν = +1` (Note L811)
 
-The new content her L811 proof turns on: the real-type criterion for the two twins. Everything else in
-Part A/B reuses the merged character module `ExistenceSystem.IcosahedralRep`. -/
+The computation uses the two degree-three characters and the conjugacy classes in
+`ExistenceSystem.IcosahedralRep`. -/
 
-/-- The five conjugacy classes written out, so sums over `IcosaClass` reduce to the five summands.
-Mirror of the (private) helper in `IcosahedralRep`, rebuilt from the public `classEquiv`. -/
+/-- The five conjugacy classes written out, so sums over `IcosaClass` reduce to the five summands. -/
 private lemma sum_over_classes {M : Type*} [AddCommMonoid M] (f : IcosaClass → M) :
     ∑ c, f c = f .e + f .c5 + f .c5sq + f .c3 + f .c2 := by
   rw [← classEquiv.symm.sum_comp f]
@@ -172,14 +129,12 @@ theorem chi_ne_on_c5 : chi3 .c5 ≠ chi3' .c5 := by
 `IcosahedralRep.charInner_chi3_self`. -/
 theorem irreducible_chi3 : charInner chi3 chi3 = 1 := charInner_chi3_self
 
-/-! ## Part C — the two-rate theorem, assembled from the borrowed Schur and Onsager hypotheses
+/-! ## Part C. The block hypotheses and nonnegative rates
 
-`V = E_∥ ⊕ E_⊥` is carried by its two summands `E_par`, `E_perp` (real inner product spaces standing for
-the carriers of `Γ₃`, `Γ₃'`). The kinetic tensor `Γ` is carried by its four blocks between them. The
-representation-theoretic implications (Schur A7; the Frobenius–Schur real-type criterion) and the
-physical inputs (Onsager symmetry and the second law, A13) enter as **named hypotheses**; this module
-supplies the premises they consume (`inequivalent`, `fsIndicator_chi3`, `fsIndicator_chi3'`) and the
-positivity `Γ_∥,Γ_⊥≥0`. -/
+The spaces are arbitrary real inner product spaces. The group `Y`, its action and equivariance
+are not modelled. Each assumed implication gives the conclusion of Schur's lemma for the
+specified maps under a proved character identity. It is equivalent to that block conclusion.
+Positive semidefiniteness supplies the sign of each scalar. -/
 
 /-- A positive-semidefinite scalar block has a nonnegative scalar: if `G = c·𝟏` and `⟪G v, v⟫ ≥ 0` for
 all `v`, then `0 ≤ c`. This is the second-law step (Note L808, "`Γ_∥,Γ_⊥≥0`"). -/
@@ -203,60 +158,56 @@ section TwoRate
 variable {E_par : Type*} [NormedAddCommGroup E_par] [InnerProductSpace ℝ E_par]
 variable {E_perp : Type*} [NormedAddCommGroup E_perp] [InnerProductSpace ℝ E_perp]
 
-/-- **(Γb), Note L809/L811.** "`Γ`b is the vanishing of the mixed block." The mixed blocks `Γ_{⊥∥}` and
-`Γ_{∥⊥}` of `Γ` intertwine the inequivalent `Γ₃'` and `Γ₃`; by Schur's lemma (A7, Note L1130) they
-vanish. The borrowed Schur implication is the hypothesis `schurMixed`; the premise `charInner Γ₃ Γ₃' = 0`
-is discharged here by `inequivalent`. Uses equivariance alone — "neither Onsager symmetry nor
-positivity" (Note L811). -/
+/-- For these two maps, assume the vanishing implication of Schur's lemma
+(Note L811). `inequivalent` supplies its premise `charInner chi3 chi3' = 0`. -/
 theorem mixed_block_vanishes
     (Gpm : E_perp →ₗ[ℝ] E_par) (Gmp : E_par →ₗ[ℝ] E_perp)
-    (schurMixed : charInner chi3 chi3' = 0 → Gpm = 0 ∧ Gmp = 0) :
+    (mixedVanishOfInequivalent : charInner chi3 chi3' = 0 → Gpm = 0 ∧ Gmp = 0) :
     Gpm = 0 ∧ Gmp = 0 :=
-  schurMixed inequivalent
+  mixedVanishOfInequivalent inequivalent
 
-/-- **(Γa), Note L809/L811.** "`Γ`a is `Γ|_{E_⊥}=Γ_⊥·𝟏` — one positive number on the perpendicular
-block." Schur over `ℝ` with the Frobenius–Schur real-type criterion (A7, Note L1130/L811) makes the
-perpendicular diagonal block a scalar; the second law (A13, Note L1142) makes the scalar `≥ 0`. The
-borrowed implication is `schurScalarPerp`, whose premise `ν(Γ₃')=+1` is discharged by `fsIndicator_chi3'`;
-the second law is `secondLawPerp`. -/
+/-- For the perpendicular block assume the scalar implication and positive
+semidefiniteness (Note L808). The indicator identity gives a scalar, and testing
+on a nonzero vector gives its nonnegativity. -/
 theorem perp_block_scalar [Nontrivial E_perp]
     (Gmm : E_perp →ₗ[ℝ] E_perp)
-    (schurScalarPerp : fsIndicator chi3' = 1 → ∃ c : ℝ, Gmm = c • LinearMap.id)
+    (scalarOfRealTypePerp : fsIndicator chi3' = 1 → ∃ c : ℝ, Gmm = c • LinearMap.id)
     (secondLawPerp : ∀ v : E_perp, 0 ≤ ⟪Gmm v, v⟫_ℝ) :
     ∃ Γ_perp : ℝ, 0 ≤ Γ_perp ∧ Gmm = Γ_perp • LinearMap.id := by
-  obtain ⟨c, hc⟩ := schurScalarPerp fsIndicator_chi3'
+  obtain ⟨c, hc⟩ := scalarOfRealTypePerp fsIndicator_chi3'
   exact ⟨c, scalar_nonneg_of_psd Gmm c hc secondLawPerp, hc⟩
 
-/-- The parallel diagonal block is likewise a nonnegative scalar (Note L808, `Γ_∥≥0`): `Γ₃` is of real
-type (`fsIndicator_chi3`) and the second law gives `Γ_∥≥0`. -/
+/-- For the parallel block assume the scalar implication and positive
+semidefiniteness (Note L808). The same argument gives a nonnegative scalar. -/
 theorem par_block_scalar [Nontrivial E_par]
     (Gpp : E_par →ₗ[ℝ] E_par)
-    (schurScalarPar : fsIndicator chi3 = 1 → ∃ c : ℝ, Gpp = c • LinearMap.id)
+    (scalarOfRealTypePar : fsIndicator chi3 = 1 → ∃ c : ℝ, Gpp = c • LinearMap.id)
     (secondLawPar : ∀ u : E_par, 0 ≤ ⟪Gpp u, u⟫_ℝ) :
     ∃ Γ_par : ℝ, 0 ≤ Γ_par ∧ Gpp = Γ_par • LinearMap.id := by
-  obtain ⟨c, hc⟩ := schurScalarPar fsIndicator_chi3
+  obtain ⟨c, hc⟩ := scalarOfRealTypePar fsIndicator_chi3
   exact ⟨c, scalar_nonneg_of_psd Gpp c hc secondLawPar, hc⟩
 
-/-- **The Real-Type Two-Rate Theorem (KL23), Note L807–L809.** The kinetic tensor, block-decomposed over
-`V=E_∥⊕E_⊥`, is `Γ=Γ_∥ P_∥ ⊕ Γ_⊥ P_⊥` with `Γ_∥,Γ_⊥≥0`: the two mixed blocks vanish (Γb), and each
-diagonal block is a nonnegative scalar (Γa and its `E_∥` twin). Borrowed as explicit hypotheses: Schur's
-lemma A7 (`schurMixed`, `schurScalarPar`, `schurScalarPerp`), with the Frobenius–Schur real-type criterion
-folded into the scalar implications; Onsager/second-law positivity A13 (`secondLawPar`, `secondLawPerp`).
-What this module proves: the premises those implications consume, and the positivity `Γ_∥,Γ_⊥≥0`. -/
+/-- The group `Y`, its action on `E_∥ ⊕ E_⊥` and equivariance are not modelled.
+The three block implications assume the conclusions of Schur's lemma for these maps
+under character identities proved above. Thus each implication is equivalent to its
+block conclusion. The two positive semidefiniteness hypotheses give nonnegative rates.
+
+The Note at L808 writes "`Γ=Γ_∥ P_∥ ⊕ Γ_⊥ P_⊥,  Γ_∥,Γ_⊥≥0`".
+Here the equality means the mixed blocks vanish and each diagonal block is scalar. -/
 theorem two_rate [Nontrivial E_par] [Nontrivial E_perp]
     (Gpp : E_par →ₗ[ℝ] E_par) (Gpm : E_perp →ₗ[ℝ] E_par)
     (Gmp : E_par →ₗ[ℝ] E_perp) (Gmm : E_perp →ₗ[ℝ] E_perp)
-    (schurMixed : charInner chi3 chi3' = 0 → Gpm = 0 ∧ Gmp = 0)
-    (schurScalarPar : fsIndicator chi3 = 1 → ∃ c : ℝ, Gpp = c • LinearMap.id)
-    (schurScalarPerp : fsIndicator chi3' = 1 → ∃ c : ℝ, Gmm = c • LinearMap.id)
+    (mixedVanishOfInequivalent : charInner chi3 chi3' = 0 → Gpm = 0 ∧ Gmp = 0)
+    (scalarOfRealTypePar : fsIndicator chi3 = 1 → ∃ c : ℝ, Gpp = c • LinearMap.id)
+    (scalarOfRealTypePerp : fsIndicator chi3' = 1 → ∃ c : ℝ, Gmm = c • LinearMap.id)
     (secondLawPar : ∀ u : E_par, 0 ≤ ⟪Gpp u, u⟫_ℝ)
     (secondLawPerp : ∀ v : E_perp, 0 ≤ ⟪Gmm v, v⟫_ℝ) :
     (Gpm = 0 ∧ Gmp = 0) ∧
       (∃ Γ_par : ℝ, 0 ≤ Γ_par ∧ Gpp = Γ_par • LinearMap.id) ∧
       (∃ Γ_perp : ℝ, 0 ≤ Γ_perp ∧ Gmm = Γ_perp • LinearMap.id) :=
-  ⟨mixed_block_vanishes Gpm Gmp schurMixed,
-    par_block_scalar Gpp schurScalarPar secondLawPar,
-    perp_block_scalar Gmm schurScalarPerp secondLawPerp⟩
+  ⟨mixed_block_vanishes Gpm Gmp mixedVanishOfInequivalent,
+    par_block_scalar Gpp scalarOfRealTypePar secondLawPar,
+    perp_block_scalar Gmm scalarOfRealTypePerp secondLawPerp⟩
 
 end TwoRate
 

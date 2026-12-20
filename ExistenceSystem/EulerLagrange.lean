@@ -6,8 +6,8 @@ First-order Euler–Lagrange calculus for a density.
 Note L829–L831: "δJ/δw_m = −∂_k Π_km", with
 `Π_km := ∂f_el/∂(∂_k w_m) = K₁ ∂_k w_m + K₂ T_kmpq ∂_p w_q + K₃ M_kmpq u_pq`.
 
-The higher-order clause "at every order" and the admissible class are prose
-(map, G5 §2.5). This module is the first-order operator, the chain rule of the
+The higher-order clause "at every order" and the admissible class remain informal.
+This module gives the first-order operator, the chain rule of the
 first variation, the gradient-only divergence, and the quadratic-order formula for `Π`.
 `T_kmpq = T_pqkm` is a hypothesis for matching her displayed `Π`, not an asserted fact.
 Phonon terms do not depend on `∇w`, so their partial in that slot is zero.

@@ -3,7 +3,7 @@ module
 /-
 NEAR-ADMISSIBILITY — the ε-sibling of the Admissibility Lemma (KL22). All mathematics: Kari A Light.
 
-Her statement, locked 2026-11-06, verbatim:
+Kari A Light writes
 "A state is admissible to within ε on a window of length T exactly when its twist is no bigger than
 about ε/T. The states that pass this test but fail exact invariance are precisely the near-misses."
 
