@@ -1,21 +1,22 @@
 module
 
-/-
-SUMMIT — the reflection `s ↦ 1 − s`, the continuation, and the strip frontier.
+public import ExistenceSystem.SummitHalfPlane
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+
+/-!
+# Reflection, continuation and the open strip
+
+All mathematics: Kari A Light.
 
 The summit is not proved. `rh_one_piece_strip` is conditional on `stripZeroFree`.
 
-`χ_{−20}` is primitive of conductor `20`, so the functional equations of `ζ` and of
-`L(s, χ_{−20})` carry a nontrivial zero `s` of the product to the nontrivial zero `1 − s`.
-That removes `Re s < 1/2` from the frontier; `Re s ≥ 1` is Mathlib's nonvanishing.
-`halfPlane_holds` and the identity theorem make the product the unique continuation of
-`ζ_K` to `ℂ ∖ {1}`. What is left is `stripZeroFree`: no zero in `1/2 < Re s < 1`. By
-`stripZeroFree_iff` it is equivalent to `RiemannHypothesis ∧ dirichletZeroLine`, so the
-frontier is smaller in region and in clauses, not weaker in strength.
--/
+The conductor of `χ_{−20}` is 20. The functional equations of ζ and the Dirichlet
+L-function therefore reflect a nontrivial zero of their product from `s` to `1 − s`.
+Nonvanishing on `Re s ≥ 1` leaves the region `1/2 < Re s < 1` to consider.
 
-public import ExistenceSystem.SummitHalfPlane
-public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+`continuation_unique` identifies every continuation of the ideal series on ℂ ∖ {1}
+with this product. `stripZeroFree_iff` states the exact strength of the strip hypothesis.
+-/
 
 @[expose] public section
 
@@ -162,12 +163,10 @@ theorem nontrivialZero_one_sub {s : ℂ} (h : NontrivialZero s) : NontrivialZero
 
 /-! ## The strip frontier -/
 
-/-- The product `ζ(s) L(s, χ_{−20})` has no zero in `1/2 < Re s < 1`.
+/-- Open statement. Assumed where named as a hypothesis.
 
-This is the one clause left once the reflection is proved. It is not weaker than RH:
-`stripZeroFree_iff` shows it is equivalent to `RiemannHypothesis ∧ dirichletZeroLine`.
-What it removes is the left half `0 ≤ Re s < 1/2` of the strip and the outside
-`Re s ≥ 1`, which the machine now discharges. -/
+The product `ζ(s) L(s, χ_{−20})` has no zero in `1/2 < Re s < 1`.
+See `stripZeroFree_iff` for the equivalent conditions on its two factors. -/
 def stripZeroFree : Prop :=
   ∀ s : ℂ, 1 / 2 < s.re → s.re < 1 → zetaProduct s ≠ 0
 
@@ -297,15 +296,7 @@ theorem continuation_unique {F : ℂ → ℂ} (hF : IsContinuation F) :
     ∀ s : ℂ, s ≠ 1 → F s = zetaProduct s :=
   continuation_eq_zetaProduct halfPlane_holds hF.1 hF.2
 
-/-! ## The frontier, reduced -/
-
-/-- The old frontier follows from the strip clause. `halfPlane` is `halfPlane_holds`. -/
-theorem frontier_of_stripZeroFree (h : stripZeroFree) : Frontier :=
-  ⟨halfPlane_holds, (stripZeroFree_iff.1 h).1, (stripZeroFree_iff.1 h).2⟩
-
-/-- The strip clause follows from the old frontier. The two are equivalent. -/
-theorem stripZeroFree_of_frontier (h : Frontier) : stripZeroFree :=
-  stripZeroFree_iff.2 ⟨h.riemann, h.dirichlet⟩
+/-! ## The conclusion for a continuation -/
 
 /-- Conditional summit. Not a proof of RH for `K`.
 
@@ -375,6 +366,42 @@ theorem reflection_fixes_alpha {s : ℂ} (hs : NontrivialZero s) :
   refine ⟨nontrivialZero_one_sub hs, ?_⟩
   rw [sub_re, one_re]
   constructor <;> intro h <;> linarith
+
+/-! ## Earlier form of the hypothesis
+
+The original formulation grouped the half-plane identity with conditions on the
+two factors. The identity follows from `halfPlane_holds`. The two conditions
+together are equivalent to `stripZeroFree` by `stripZeroFree_iff`.
+-/
+
+/-- The two factor conditions in the earlier formulation of `rh_one_piece`. -/
+structure Frontier : Prop where
+  /-- The condition on the Riemann zeta factor. -/
+  riemann : RiemannHypothesis
+  /-- The condition on the Dirichlet L-factor. -/
+  dirichlet : dirichletZeroLine
+
+/-- The former field `half` follows from `halfPlane_holds` independently of either condition. -/
+theorem Frontier.half (_ : Frontier) : halfPlane := halfPlane_holds
+
+/-- Recover the two factor conditions from the strip hypothesis. -/
+theorem frontier_of_stripZeroFree (h : stripZeroFree) : Frontier where
+  riemann := (stripZeroFree_iff.1 h).1
+  dirichlet := (stripZeroFree_iff.1 h).2
+
+/-- Together the two factor conditions exclude zeros in the right half of the strip. -/
+theorem stripZeroFree_of_frontier (h : Frontier) : stripZeroFree :=
+  stripZeroFree_iff.2 ⟨h.riemann, h.dirichlet⟩
+
+/-- Under the two factor conditions, every nontrivial product zero lies on the
+critical line. On `1 < Re s` the ideal series equals the product and is nonzero.
+For the continuation to ℂ ∖ {1}, see `continuation_unique`. -/
+theorem rh_one_piece (frontier : Frontier) (s : ℂ) :
+    (zetaProduct s = 0 → s ≠ 1 → (¬ ∃ n : ℕ, s = -((n : ℂ) + 1)) → s.re = 1 / 2) ∧
+      (1 < s.re → dedekindZeta K s = zetaProduct s ∧ dedekindZeta K s ≠ 0) := by
+  refine ⟨fun hz hpole htriv => ?_, fun hs => ?_⟩
+  · exact zeroLine_of_stripZeroFree (stripZeroFree_of_frontier frontier) ⟨hz, hpole, htriv⟩
+  · exact ⟨halfPlane_holds s hs, (halfPlane_holds s hs).symm ▸ zetaProduct_ne_zero_of_one_le_re hs.le⟩
 
 end ExistenceSystem.Summit
 

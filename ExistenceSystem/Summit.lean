@@ -1,48 +1,34 @@
 module
 
-/-
-SUMMIT — RH for `K = ℚ(√−5)`, from the arithmetic in `TheThing`.
-
-The summit is not proved. `rh_one_piece` is conditional on `Frontier`. The reduced
-summit is `rh_one_piece_strip` in `SummitStrip`, conditional only on `stripZeroFree`.
-
-`dedekindZeta` in Mathlib is the Dirichlet series of ideal counts. Off absolute
-convergence that series is `0`, so "every zero of `dedekindZeta K` has real part
-`1/2`" is false, and an equality at every `s` is the wrong statement of
-`ζ_K(s) = ζ(s) L(s, χ_{−20})`. The identity that holds is `halfPlane`, the equality for
-`1 < Re s`; it is proved as `halfPlane_holds` in `SummitHalfPlane` and stated in the
-report's surface form as `dedekindZeta_factorization`. Carried into the strip, every continuation of
-`ζ_K` to `ℂ ∖ {1}` is the product (`continuation_unique` in `SummitStrip`). Nontrivial
-zeros are zeros of the product `ζ(s) L(s, χ_{−20})`, excluding `s = 1` and the negative
-integers.
-
-SUMMIT KEY (captain confirmed, 2026-10-23) — add as ONE CANDIDATE APPROACH, not a given.
-
-Her words: "tangential extrapolation at the entropy-static-face dimension."
-
-Settled sharpening (captain, 2026-10-23). The free direction — the one the flow
-cannot change, her KL9/KL10 conservation — is the alpha, the beginning of the
-infinite ride along `Re(s) = 1/2`. The omega, the static face, is never reached:
-endless by design, no last point. The candidate asks whether that alpha, forced
-along `Re(s) = 1/2` with no terminating omega, pins every nontrivial zero to
-`Re(s) = 1/2`.
-
-KL9 is not a module in this repository. KL10 (`ExistenceSystem/KL10.lean`,
-`conserved_coord`) is a linear coordinate constant along a gradient flow
-`ẋ = -Γ∇J`. That flow is not this trajectory, so KL10 is not imported and is not
-applied. What closes here is the same shape on the critical ride: the real part
-is constantly `1/2`, and its derivative is `0`. The ride's imaginary part has no
-upper bound. The extrapolation from that pair of facts to the zero line is
-`TangentialExtrapolation`. Its antecedent is proved, so the implication is the
-zero line itself, not a reduction of `Frontier`, and `rh_one_piece` does not use it.
--/
-
 public import ExistenceSystem.TheThing
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.NumberTheory.LSeries.Nonvanishing
+
+/-!
+# Prime splitting and the product ζ(s) L(s, χ_{−20})
+
+All mathematics: Kari A Light.
+
+`splitting_of_χ` classifies the primes of ℚ(√−5). The primes 2 and 5 ramify.
+For the remaining primes, the values 1 and −1 of χ_{−20} distinguish split
+from inert primes.
+
+`SummitHalfPlane` uses that classification to prove `halfPlane_holds`, the
+factorization of the Dedekind zeta series on `1 < Re s`. On ℂ ∖ {1}, the
+product gives the unique continuation of the series (`continuation_unique`
+in `SummitStrip`). This distinction matters because Mathlib defines
+`dedekindZeta` by its series.
+
+The summit is not proved. `rh_one_piece` is conditional on `Frontier`. The reduced
+summit is `rh_one_piece_strip` in `SummitStrip`, conditional only on `stripZeroFree`.
+
+Kari describes one candidate approach as “tangential extrapolation at the
+entropy-static-face dimension.” The final section states `TangentialExtrapolation`.
+No theorem uses it.
+-/
 
 @[expose] public section
 
@@ -212,20 +198,21 @@ theorem five_ramifies :
 
 /-! ## No ideal of norm `p` when `χ(p) = -1` -/
 
+private lemma ne_two_and_ne_five_of_χ_ne_zero {p : ℕ} (hχ : χ_neg20 (p : ℤ) ≠ 0) :
+    p ≠ 2 ∧ p ≠ 5 := by
+  constructor
+  · intro h
+    exact hχ (by simpa [h] using χ_neg20_two)
+  · intro h
+    exact hχ (by simpa [h] using χ_neg20_five)
+
+/-- If `χ(p) = -1`, neither `p` nor `2p` is a norm. Reducing the norm equation modulo
+`p` would give a square root of `−5`, unless both coordinates were multiples of `p`. -/
 lemma not_norm_mul_prime {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = -1)
     {k : ℤ} (hk : k = 1 ∨ k = 2) {a b : ℤ} (h : a ^ 2 + 5 * b ^ 2 = k * (p : ℤ)) :
     False := by
   have hp : Nat.Prime p := Fact.out
-  have hodd : p ≠ 2 := by
-    intro hp2
-    have : χ_neg20 (2 : ℤ) = -1 := by simpa [hp2] using hχ
-    rw [χ_neg20_two] at this
-    exact absurd this (by decide : (0 : ℤ) ≠ -1)
-  have hnot5 : p ≠ 5 := by
-    intro hp5
-    have : χ_neg20 (5 : ℤ) = -1 := by simpa [hp5] using hχ
-    rw [χ_neg20_five] at this
-    exact absurd this (by decide : (0 : ℤ) ≠ -1)
+  obtain ⟨hodd, hnot5⟩ := ne_two_and_ne_five_of_χ_ne_zero (p := p) (by rw [hχ]; decide)
   have hleg : legendreSym p (-5) = -1 := by
     rw [← χ_neg20_eq_legendre_negFive hodd, hχ]
   by_cases hb : (p : ℤ) ∣ b
@@ -345,42 +332,29 @@ lemma no_ideal_of_absNorm_eq_p {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ
       rw [← intNorm_pair, ← coe_eq_pair, hnorm]
     exact not_norm_mul_prime hχ (Or.inr rfl) hnorm'
 
+/-- The norm of `(p)` is `p²`, so both proper factors of a factorization have norm `p`. -/
+private lemma absNorm_eq_prime_of_mul_eq_span {p : ℕ} [Fact p.Prime] {A B : Ideal (𝓞 K)}
+    (hmul : A * B = Ideal.span {(p : 𝓞 K)}) (hA : A ≠ ⊤) (hB : B ≠ ⊤) :
+    Ideal.absNorm A = p ∧ Ideal.absNorm B = p := by
+  have hp : Nat.Prime p := Fact.out
+  apply (hp.mul_eq_prime_sq_iff (mt absNorm_eq_one_iff.mp hA) (mt absNorm_eq_one_iff.mp hB)).mp
+  rw [← map_mul, hmul, absNorm_span_natCast, RingOfIntegers.rank, finrank_K]
+
+/-- Without an ideal of norm `p`, the ideal `(p)` admits no proper factorization. -/
 lemma span_prime_of_no_norm_p {p : ℕ} [Fact p.Prime]
     (hno : ∀ I : Ideal (𝓞 K), Ideal.absNorm I ≠ p) :
     (Ideal.span {(p : 𝓞 K)}).IsPrime := by
   have hp : Nat.Prime p := Fact.out
-  have hnorm : Ideal.absNorm (Ideal.span {(p : 𝓞 K)}) = p ^ 2 := by
-    have h := absNorm_span_natCast (S := 𝓞 K) p
-    rw [RingOfIntegers.rank, finrank_K] at h
-    simpa using h
   have hirr : Irreducible (Ideal.span {(p : 𝓞 K)}) := by
     rw [irreducible_iff]
     refine ⟨?_, ?_⟩
-    · intro hu
-      rw [_root_.Ideal.isUnit_iff, ← absNorm_eq_one_iff, hnorm] at hu
-      have hlt : 1 < p := hp.one_lt
-      have : p ^ 2 ≠ 1 := by
-        have : 1 < p ^ 2 := Nat.one_lt_pow (by decide) hlt
-        omega
-      exact this hu
+    · rw [_root_.Ideal.isUnit_iff, ← absNorm_eq_one_iff, absNorm_span_natCast,
+        RingOfIntegers.rank, finrank_K]
+      exact (Nat.one_lt_pow (by decide : 2 ≠ 0) hp.one_lt).ne'
     · intro A B hAB
-      have hmul : Ideal.absNorm A * Ideal.absNorm B = p ^ 2 := by
-        have := congrArg Ideal.absNorm hAB
-        rw [map_mul, hnorm] at this
-        exact this.symm
-      have hdvd : Ideal.absNorm A ∣ p ^ 2 := ⟨Ideal.absNorm B, hmul.symm⟩
-      obtain ⟨k, hk, hkA⟩ := (Nat.dvd_prime_pow hp).1 hdvd
-      interval_cases k
-      · left
-        rw [_root_.Ideal.isUnit_iff, ← absNorm_eq_one_iff]
-        simpa [pow_zero] using hkA
-      · exfalso
-        exact hno A (by simpa using hkA)
-      · right
-        rw [_root_.Ideal.isUnit_iff, ← absNorm_eq_one_iff]
-        have : p ^ 2 * Ideal.absNorm B = p ^ 2 * 1 := by
-          simpa [hkA, mul_one] using hmul
-        exact Nat.mul_left_cancel (Nat.pow_pos hp.pos) this
+      rw [_root_.Ideal.isUnit_iff, _root_.Ideal.isUnit_iff]
+      by_contra! h
+      exact hno A (absNorm_eq_prime_of_mul_eq_span hAB.symm h.1 h.2).1
   exact isPrime_of_prime (UniqueFactorizationMonoid.irreducible_iff_prime.mp hirr)
 
 /-! ## Split primes -/
@@ -436,86 +410,43 @@ lemma exists_small_sqrt {p : ℕ} [Fact p.Prime] (hodd : p ≠ 2) (h5 : p ≠ 5)
         exact neg_eq_zero.mp ((ZMod.val_eq_zero (-u)).mp h0)
       omega
 
-/-- `χ(p) = 1` produces two distinct prime ideals of norm `p` with product `(p)`. -/
-theorem split_of_χ_one {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = 1) :
-    ∃ 𝔮 𝔮' : Ideal (𝓞 K), 𝔮.IsPrime ∧ 𝔮'.IsPrime ∧ 𝔮 ≠ 𝔮' ∧
-      Ideal.absNorm 𝔮 = p ∧ Ideal.absNorm 𝔮' = p ∧ 𝔮 * 𝔮' = Ideal.span {(p : 𝓞 K)} := by
+/-- Choosing the small positive root makes the cofactor `m = (t² + 5)/p`
+strictly between `0` and `p`, hence coprime to `p`. -/
+private lemma exists_sqrt_neg_five_cofactor {p : ℕ} [Fact p.Prime]
+    (hodd : p ≠ 2) (h5 : p ≠ 5) (hleg : legendreSym p (-5) = 1) :
+    ∃ t m : ℕ, t ^ 2 + 5 = p * m ∧ Nat.Coprime p m ∧ ¬ p ∣ t := by
   have hp : Nat.Prime p := Fact.out
-  have hodd : p ≠ 2 := by
-    intro h
-    have : χ_neg20 (2 : ℤ) = 1 := by simpa [h] using hχ
-    rw [χ_neg20_two] at this
-    exact zero_ne_one this
-  have h5 : p ≠ 5 := by
-    intro h
-    have : χ_neg20 (5 : ℤ) = 1 := by simpa [h] using hχ
-    rw [χ_neg20_five] at this
-    exact zero_ne_one this
-  have hleg : legendreSym p (-5) = 1 := by
-    rw [← χ_neg20_eq_legendre_negFive hodd, hχ]
-  obtain ⟨t, ht_le, ht_sq, ht_pos⟩ := exists_small_sqrt hodd h5 hleg
-  have hdvd : (p : ℤ) ∣ (t : ℤ) ^ 2 + 5 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    have : ((t : ZMod p) ^ 2 + 5 : ZMod p) = 0 := by
-      rw [ht_sq]
-      ring
-    simpa [Int.cast_add, Int.cast_pow, Int.cast_natCast, Int.cast_ofNat] using this
+  obtain ⟨t, hsmall, hsqrt, ht⟩ := exists_small_sqrt hodd h5 hleg
+  have hdvd : p ∣ t ^ 2 + 5 := by
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_pow, hsqrt]
+    simp
   obtain ⟨m, hm⟩ := hdvd
-  have hm_pos : 0 < m := by
-    have hnum : 0 < (t : ℤ) ^ 2 + 5 := by nlinarith
-    have hp0 : 0 < (p : ℤ) := by exact_mod_cast hp.pos
-    have : 0 < (p : ℤ) * m := by simpa [hm] using hnum
-    exact (mul_pos_iff_of_pos_left hp0).1 this
-  have hm_lt : m < (p : ℤ) := by
-    have hmod : p % 2 = 1 := (hp.mod_two_eq_one_iff_ne_two).2 hodd
-    set q : ℕ := (p - 1) / 2
-    have hpq : p = 2 * q + 1 := by omega
-    have htq : t ≤ q := ht_le
-    have hq1 : 1 ≤ q := by omega
-    have hnum : (t : ℤ) ^ 2 + 5 < (p : ℤ) * p := by
-      have htq' : (t : ℤ) ≤ q := by exact_mod_cast htq
-      have hpq' : (p : ℤ) = 2 * (q : ℤ) + 1 := by exact_mod_cast hpq
-      have hq1' : (1 : ℤ) ≤ q := by exact_mod_cast hq1
-      nlinarith
-    have : (p : ℤ) * m < (p : ℤ) * p := by
-      rw [← hm]
-      exact hnum
-    exact lt_of_mul_lt_mul_left this (by exact_mod_cast hp.pos.le)
-  have hm_abs : (m.natAbs : ℤ) = m := by
-    rw [Int.natCast_natAbs, abs_of_nonneg hm_pos.le]
-  have hnot_m : ¬ (p : ℕ) ∣ m.natAbs := by
-    intro hd
-    have : (p : ℤ) ≤ m := by
-      have hd' : (p : ℤ) ∣ (m.natAbs : ℤ) := by exact_mod_cast hd
-      rw [hm_abs] at hd'
-      exact Int.le_of_dvd hm_pos hd'
-    have : (p : ℤ) < (p : ℤ) := lt_of_le_of_lt this hm_lt
-    exact lt_irrefl _ this
-  have hcop : IsCoprime (p : ℤ) m := by
-    have hnat : Nat.Coprime p m.natAbs :=
-      (hp.coprime_iff_not_dvd).2 hnot_m
-    have : IsCoprime (p : ℤ) (m.natAbs : ℕ) := hnat.isCoprime
-    simpa [hm_abs] using this
-  let 𝔮 : Ideal (𝓞 K) := Ideal.span {(p : 𝓞 K), pairO (t : ℤ) 1}
-  let 𝔮' : Ideal (𝓞 K) := Ideal.span {(p : 𝓞 K), pairO (t : ℤ) (-1)}
-  have hprod_elt : pairO (t : ℤ) 1 * pairO (t : ℤ) (-1) = (p : 𝓞 K) * (m : 𝓞 K) := by
-    rw [mul_pair_conj]
-    have hm' : (t : ℤ) ^ 2 + 5 * (1 : ℤ) ^ 2 = (p : ℤ) * m := by simpa [one_pow] using hm
-    rw [hm']
-    apply RingOfIntegers.ext
-    change algebraMap ℤ K ((p : ℤ) * m) = ((p : 𝓞 K) : K) * ((m : 𝓞 K) : K)
-    have hpK : ((p : 𝓞 K) : K) = algebraMap ℤ K (p : ℤ) := by
-      have hpcast : (p : 𝓞 K) = algebraMap ℤ (𝓞 K) (p : ℤ) := by
-        rw [← Int.cast_natCast]
-        exact (map_intCast (algebraMap ℤ (𝓞 K)) (p : ℤ)).symm
-      rw [RingOfIntegers.coe_eq_algebraMap, hpcast]
-      exact (IsScalarTower.algebraMap_apply ℤ (𝓞 K) K (p : ℤ)).symm
-    have hmK : ((m : 𝓞 K) : K) = algebraMap ℤ K m := by
-      rw [RingOfIntegers.coe_eq_algebraMap, (map_intCast (algebraMap ℤ (𝓞 K)) m).symm]
-      exact (IsScalarTower.algebraMap_apply ℤ (𝓞 K) K m).symm
-    rw [map_mul, hpK, hmK]
-  have hle : 𝔮 * 𝔮' ≤ Ideal.span {(p : 𝓞 K)} := by
-    unfold 𝔮 𝔮'
+  have hm_pos : 0 < m := Nat.pos_of_mul_pos_left (by rw [← hm]; omega : 0 < p * m)
+  have hm_lt : m < p := by
+    have hbound : (2 * t + 1) ^ 2 ≤ p ^ 2 := Nat.pow_le_pow_left (by omega) _
+    apply Nat.lt_of_mul_lt_mul_left (a := p)
+    rw [← hm]
+    nlinarith
+  exact ⟨t, m, hm, hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hm_pos hm_lt),
+    Nat.not_dvd_of_pos_of_lt ht (by omega)⟩
+
+/-- The ideal `(p, t + ε√−5)` for the two choices `ε = ±1`. -/
+private def splitIdeal (p t : ℕ) (ε : ℤ) : Ideal (𝓞 K) :=
+  Ideal.span {(p : 𝓞 K), pairO (t : ℤ) ε}
+
+private lemma pairO_mul_conj_eq_natCast_mul {p t m : ℕ} (hm : t ^ 2 + 5 = p * m) :
+    pairO (t : ℤ) 1 * pairO (t : ℤ) (-1) = (p : 𝓞 K) * (m : 𝓞 K) := by
+  rw [mul_pair_conj, one_pow, mul_one, show (t : ℤ) ^ 2 + 5 = p * (m : ℤ) by exact_mod_cast hm]
+  simp
+
+/-- Each generator product lies in `(p)`. In the other direction, the product contains
+`p²` and `pm`, so Bézout's identity puts `p` in the product. -/
+private lemma splitIdeal_mul_eq_span {p t m : ℕ} (hm : t ^ 2 + 5 = p * m)
+    (hcop : Nat.Coprime p m) :
+    splitIdeal p t 1 * splitIdeal p t (-1) = Ideal.span {(p : 𝓞 K)} := by
+  have hprod := pairO_mul_conj_eq_natCast_mul hm
+  apply le_antisymm
+  · unfold splitIdeal
     rw [span_pair_mul_span_pair, span_le]
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -523,149 +454,87 @@ theorem split_of_χ_one {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = 1) 
     · exact mul_mem_right _ _ (mem_span_singleton_self _)
     · exact mul_mem_right _ _ (mem_span_singleton_self _)
     · exact mul_mem_left _ _ (mem_span_singleton_self _)
-    · rw [hprod_elt]
+    · rw [hprod]
       exact mul_mem_right _ _ (mem_span_singleton_self _)
-  have hge : Ideal.span {(p : 𝓞 K)} ≤ 𝔮 * 𝔮' := by
-    rw [span_singleton_le_iff_mem]
-    obtain ⟨a, b, hab⟩ := hcop
-    have hpm : (p : 𝓞 K) * (m : 𝓞 K) ∈ 𝔮 * 𝔮' := by
-      rw [← hprod_elt]
+  · rw [span_singleton_le_iff_mem]
+    obtain ⟨a, b, hab⟩ := hcop.cast (R := 𝓞 K)
+    have hpm : (p : 𝓞 K) * (m : 𝓞 K) ∈ splitIdeal p t 1 * splitIdeal p t (-1) := by
+      rw [← hprod]
       exact mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-    have hpp : (p : 𝓞 K) * (p : 𝓞 K) ∈ 𝔮 * 𝔮' :=
+    have hpp : (p : 𝓞 K) * (p : 𝓞 K) ∈ splitIdeal p t 1 * splitIdeal p t (-1) :=
       mul_mem_mul (subset_span (by simp)) (subset_span (by simp))
-    have hcomb : (p : 𝓞 K) =
-        (a : 𝓞 K) * ((p : 𝓞 K) * (p : 𝓞 K)) + (b : 𝓞 K) * ((p : 𝓞 K) * (m : 𝓞 K)) := by
-      apply RingOfIntegers.ext
-      simp only [RingOfIntegers.coe_eq_algebraMap, map_add, map_mul, map_intCast]
+    have hcomb : (p : 𝓞 K) = a * (p * p) + b * (p * m) := by
       calc
-        algebraMap ℤ K (p : ℤ) = algebraMap ℤ K (p : ℤ) * algebraMap ℤ K (a * p + b * m) := by
-          rw [hab, map_one, mul_one]
-        _ = algebraMap ℤ K a * (algebraMap ℤ K (p : ℤ) * algebraMap ℤ K (p : ℤ)) +
-            algebraMap ℤ K b * (algebraMap ℤ K (p : ℤ) * algebraMap ℤ K m) := by
-          rw [map_add, map_mul, map_mul]
-          ring
+        (p : 𝓞 K) = (a * p + b * m) * p := by rw [hab, one_mul]
+        _ = _ := by ring
     rw [hcomb]
     exact add_mem (mul_mem_left _ _ hpp) (mul_mem_left _ _ hpm)
-  have hprod : 𝔮 * 𝔮' = Ideal.span {(p : 𝓞 K)} := le_antisymm hle hge
-  have hnot_top_left : 𝔮 ≠ ⊤ := by
-    intro htop
-    have hq' : 𝔮' = Ideal.span {(p : 𝓞 K)} := by
-      rw [htop, Ideal.top_mul] at hprod
-      exact hprod
-    have hmem : pairO (t : ℤ) (-1) ∈ Ideal.span {(p : 𝓞 K)} := by
-      rw [← hq']
+
+/-- The coefficient of `√−5` in an element of `(p)` must be a multiple of `p`. -/
+private lemma pairO_not_mem_span_natCast {p : ℕ} {a b : ℤ} (hb : ¬ (p : ℤ) ∣ b) :
+    pairO a b ∉ Ideal.span {(p : 𝓞 K)} := by
+  intro hmem
+  obtain ⟨r, hr⟩ := mem_span_singleton.mp hmem
+  rw [coe_eq_pair r, pair_nsmul] at hr
+  have hB := congrArg intB hr
+  rw [intB_pair, intB_pair] at hB
+  exact hb ⟨intB r, hB⟩
+
+/-- If one factor were the unit ideal, the other factor's generator `t + ε√−5`
+would belong to `(p)`. -/
+private lemma ne_top_of_mul_splitIdeal {p t : ℕ} {ε : ℤ} {I : Ideal (𝓞 K)}
+    (hprod : I * splitIdeal p t ε = Ideal.span {(p : 𝓞 K)}) (hε : ¬ (p : ℤ) ∣ ε) :
+    I ≠ ⊤ := by
+  intro h
+  rw [h, Ideal.top_mul] at hprod
+  apply pairO_not_mem_span_natCast (a := t) hε
+  rw [← hprod]
+  exact subset_span (by simp)
+
+/-- If the ideals coincided, their common ideal would contain `p` and `2t`,
+hence also `1`. -/
+private lemma splitIdeal_ne {p t : ℕ} [Fact p.Prime] (hodd : p ≠ 2) (ht : ¬ p ∣ t)
+    (hproper : splitIdeal p t 1 ≠ ⊤) :
+    splitIdeal p t 1 ≠ splitIdeal p t (-1) := by
+  have hp : Nat.Prime p := Fact.out
+  have hcop : Nat.Coprime p (2 * t) := by
+    apply hp.coprime_iff_not_dvd.mpr
+    intro hd
+    rcases hp.dvd_mul.mp hd with h2 | h
+    · exact hodd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
+    · exact ht h
+  intro heq
+  have hsum : ((2 * t : ℕ) : 𝓞 K) ∈ splitIdeal p t 1 := by
+    have h₁ : pairO t 1 ∈ splitIdeal p t 1 := subset_span (by simp)
+    have h₂ : pairO t (-1) ∈ splitIdeal p t 1 := by
+      rw [heq]
       exact subset_span (by simp)
-    rw [mem_span_singleton] at hmem
-    obtain ⟨r, hr⟩ := hmem
-    rw [coe_eq_pair r, pair_nsmul] at hr
-    have hB := congrArg intB hr
-    rw [intB_pair, intB_pair] at hB
-    have hdvd1 : (p : ℤ) ∣ -1 := ⟨intB r, hB⟩
-    have hdvdone : (p : ℤ) ∣ 1 := dvd_neg.mp hdvd1
-    obtain ⟨c, hc⟩ := hdvdone
-    rcases Int.eq_one_or_neg_one_of_mul_eq_one hc.symm with hp1 | hp1
-    · exact hp.ne_one (by exact_mod_cast hp1)
-    · have : (0 : ℤ) < p := by exact_mod_cast hp.pos
-      linarith
-  have hnot_top_right : 𝔮' ≠ ⊤ := by
-    intro htop
-    have hq : 𝔮 = Ideal.span {(p : 𝓞 K)} := by
-      rw [htop, mul_top] at hprod
-      exact hprod
-    have hmem : pairO (t : ℤ) 1 ∈ Ideal.span {(p : 𝓞 K)} := by
-      rw [← hq]
-      exact subset_span (by simp)
-    rw [mem_span_singleton] at hmem
-    obtain ⟨r, hr⟩ := hmem
-    rw [coe_eq_pair r, pair_nsmul] at hr
-    have hB := congrArg intB hr
-    rw [intB_pair, intB_pair] at hB
-    have hdvd1 : (p : ℤ) ∣ 1 := ⟨intB r, hB⟩
-    obtain ⟨c, hc⟩ := hdvd1
-    rcases Int.eq_one_or_neg_one_of_mul_eq_one hc.symm with hp1 | hp1
-    · exact hp.ne_one (by exact_mod_cast hp1)
-    · have : (0 : ℤ) < p := by exact_mod_cast hp.pos
-      linarith
-  have hne : 𝔮 ≠ 𝔮' := by
-    intro hqq
-    have ht_sum : (2 : 𝓞 K) * (t : 𝓞 K) ∈ 𝔮 := by
-      have h1 : pairO (t : ℤ) 1 ∈ 𝔮 := subset_span (by simp)
-      have h2 : pairO (t : ℤ) (-1) ∈ 𝔮 := by
-        rw [hqq]
-        exact subset_span (by simp)
-      have hadd : pairO (t : ℤ) 1 + pairO (t : ℤ) (-1) ∈ 𝔮 := add_mem h1 h2
-      rw [pair_add, show (t : ℤ) + (t : ℤ) = 2 * (t : ℤ) by ring,
-        show (1 : ℤ) + -1 = 0 by ring, pairO_int] at hadd
-      simpa [map_mul] using hadd
-    have hp_mem : (p : 𝓞 K) ∈ 𝔮 := subset_span (by simp)
-    have hnot_t : ¬ (p : ℕ) ∣ t := by
-      intro hd
-      have : (t : ZMod p) = 0 := by
-        rw [ZMod.natCast_eq_zero_iff]
-        exact hd
-      have : ((-5 : ℤ) : ZMod p) = 0 := by simpa [this] using ht_sq
-      have hd5 : (p : ℤ) ∣ 5 :=
-        dvd_neg.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd (-5) p).1 this)
-      have : p ∣ 5 := by exact_mod_cast hd5
-      exact h5 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).1 this)
-    have hcop2 : IsCoprime (p : ℤ) (2 * (t : ℤ)) := by
-      have hnot : ¬ p ∣ 2 * t := by
-        intro hd
-        rcases hp.dvd_mul.mp hd with h2 | ht
-        · exact hodd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-        · exact hnot_t ht
-      exact (hp.coprime_iff_not_dvd.2 hnot).isCoprime
-    obtain ⟨a, b, hab⟩ := hcop2
-    have hone : (1 : 𝓞 K) ∈ 𝔮 := by
-      have hlift : (1 : 𝓞 K) =
-          (a : 𝓞 K) * (p : 𝓞 K) + (b : 𝓞 K) * ((2 : 𝓞 K) * (t : 𝓞 K)) := by
-        apply RingOfIntegers.ext
-        simp only [RingOfIntegers.coe_eq_algebraMap, map_add, map_mul, map_intCast]
-        calc
-          algebraMap ℤ K (1 : ℤ) =
-              algebraMap ℤ K (a * p + b * (2 * (t : ℤ))) := by
-            rw [hab, map_one]
-          _ = algebraMap ℤ K a * algebraMap ℤ K (p : ℤ) +
-              algebraMap ℤ K b * (algebraMap ℤ K (2 : ℤ) * algebraMap ℤ K (t : ℤ)) := by
-            rw [map_add, map_mul, map_mul, map_mul]
-      rw [hlift]
-      exact add_mem (mul_mem_left _ _ hp_mem) (mul_mem_left _ _ ht_sum)
-    rw [← eq_top_iff_one] at hone
-    exact hnot_top_left hone
-  have hNp : Ideal.absNorm (Ideal.span {(p : 𝓞 K)}) = p ^ 2 := by
-    have h := absNorm_span_natCast (S := 𝓞 K) p
-    rw [RingOfIntegers.rank, finrank_K] at h
-    simpa using h
-  have hmulN : Ideal.absNorm 𝔮 * Ideal.absNorm 𝔮' = p ^ 2 := by
-    have h := congrArg Ideal.absNorm hprod
-    rw [map_mul, hNp] at h
-    exact h
-  have hdiv : Ideal.absNorm 𝔮 ∣ p ^ 2 := ⟨Ideal.absNorm 𝔮', hmulN.symm⟩
-  obtain ⟨k, hk, hkq⟩ := (Nat.dvd_prime_pow hp).1 hdiv
-  have hq1 : Ideal.absNorm 𝔮 ≠ 1 := by
-    intro h
-    exact hnot_top_left ((absNorm_eq_one_iff).1 h)
-  have hq'1 : Ideal.absNorm 𝔮' ≠ 1 := by
-    intro h
-    exact hnot_top_right ((absNorm_eq_one_iff).1 h)
-  have hk_one : k = 1 := by
-    interval_cases k
-    · exact absurd (by simpa using hkq) hq1
-    · rfl
-    · have : Ideal.absNorm 𝔮' = 1 := by
-        have : p ^ 2 * Ideal.absNorm 𝔮' = p ^ 2 := by simpa [hkq] using hmulN
-        exact Nat.mul_left_cancel (Nat.pow_pos hp.pos) (by simpa [one_mul] using this)
-      exact absurd this hq'1
-  have hNq : Ideal.absNorm 𝔮 = p := by simpa [hk_one] using hkq
-  have hNq' : Ideal.absNorm 𝔮' = p := by
-    have : p * Ideal.absNorm 𝔮' = p ^ 2 := by simpa [hNq] using hmulN
-    have : Ideal.absNorm 𝔮' = p := Nat.mul_left_cancel hp.pos (by simpa [pow_two, mul_comm] using this)
-    exact this
-  have hprime : 𝔮.IsPrime :=
-    isPrime_of_irreducible_absNorm (by rw [hNq]; exact (Nat.irreducible_iff_nat_prime p).mpr hp)
-  have hprime' : 𝔮'.IsPrime :=
-    isPrime_of_irreducible_absNorm (by rw [hNq']; exact (Nat.irreducible_iff_nat_prime p).mpr hp)
-  exact ⟨𝔮, 𝔮', hprime, hprime', hne, hNq, hNq', hprod⟩
+    have h := add_mem h₁ h₂
+    rw [pair_add, add_neg_cancel, pairO_int] at h
+    simpa [two_mul] using h
+  have hp_mem : (p : 𝓞 K) ∈ splitIdeal p t 1 := subset_span (by simp)
+  obtain ⟨a, b, hab⟩ := hcop.cast (R := 𝓞 K)
+  apply hproper
+  rw [eq_top_iff_one, ← hab]
+  exact add_mem (mul_mem_left _ _ hp_mem) (mul_mem_left _ _ hsum)
+
+/-- When `χ(p) = 1`, take `t` with `t² ≡ −5 (mod p)`. The two distinct primes
+`(p, t + √−5)` and `(p, t − √−5)` have norm `p` and product `(p)`. -/
+theorem split_of_χ_one {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = 1) :
+    ∃ 𝔮 𝔮' : Ideal (𝓞 K), 𝔮.IsPrime ∧ 𝔮'.IsPrime ∧ 𝔮 ≠ 𝔮' ∧
+      Ideal.absNorm 𝔮 = p ∧ Ideal.absNorm 𝔮' = p ∧ 𝔮 * 𝔮' = Ideal.span {(p : 𝓞 K)} := by
+  have hp : Nat.Prime p := Fact.out
+  obtain ⟨hodd, h5⟩ := ne_two_and_ne_five_of_χ_ne_zero (p := p) (by rw [hχ]; decide)
+  obtain ⟨t, m, hm, hcop, ht⟩ := exists_sqrt_neg_five_cofactor hodd h5
+    ((χ_neg20_eq_legendre_negFive hodd).symm.trans hχ)
+  have hprod := splitIdeal_mul_eq_span hm hcop
+  have hp1 : ¬ (p : ℤ) ∣ 1 := by exact_mod_cast hp.not_dvd_one
+  have hleft := ne_top_of_mul_splitIdeal hprod (mt dvd_neg.mp hp1)
+  have hright := ne_top_of_mul_splitIdeal ((mul_comm _ _).trans hprod) hp1
+  obtain ⟨hN, hN'⟩ := absNorm_eq_prime_of_mul_eq_span hprod hleft hright
+  have hirr := (Nat.irreducible_iff_nat_prime p).mpr hp
+  exact ⟨_, _, isPrime_of_irreducible_absNorm (hN.symm ▸ hirr),
+    isPrime_of_irreducible_absNorm (hN'.symm ▸ hirr), splitIdeal_ne hodd ht hleft, hN, hN', hprod⟩
 
 theorem inert_of_χ_neg {p : ℕ} [Fact p.Prime] (hχ : χ_neg20 (p : ℤ) = -1) :
     (Ideal.span {(p : 𝓞 K)}).IsPrime ∧ ¬ ∃ I : Ideal (𝓞 K), Ideal.absNorm I = p := by
@@ -745,55 +614,13 @@ is not this statement: off the half-plane the series definition is `0`. -/
 def halfPlane : Prop :=
   ∀ s : ℂ, 1 < s.re → dedekindZeta K s = zetaProduct s
 
-/-- Zeros of `L(s, χ_{−20})` outside the negative odd integers lie on `Re = 1/2`.
+/-- Open statement. Assumed where named as a hypothesis.
+
+Zeros of `L(s, χ_{−20})` outside the negative odd integers lie on `Re = 1/2`.
 Those negative odds are `Odd.LFunction_neg_two_mul_nat_sub_one`. -/
 def dirichletZeroLine : Prop :=
   ∀ s : ℂ, DirichletCharacter.LFunction χ_neg20ℂ s = 0 →
     ¬ (∃ n : ℕ, s = -((2 * (n : ℂ)) + 1)) → s.re = 1 / 2
-
-/-- The first frontier of the summit.
-`halfPlane`, `RiemannHypothesis`, and `dirichletZeroLine` are each used by `rh_one_piece`.
-`halfPlane` is now `halfPlane_holds`, and `frontier_of_stripZeroFree` /
-`stripZeroFree_of_frontier` show this structure is equivalent to `stripZeroFree`.
-`TangentialExtrapolation` is not a clause: it does not reduce this frontier. -/
-structure Frontier : Prop where
-  half : halfPlane
-  riemann : RiemannHypothesis
-  dirichlet : dirichletZeroLine
-
-/-- Conditional summit. Not a proof of RH for `K`.
-
-Given `Frontier`, every nontrivial zero of `ζ · L(χ_{−20})` has real part `1/2`,
-and on `1 < Re s` the Mathlib `dedekindZeta K` agrees with that product and does not
-vanish. A zero of `ζ_K` inside the strip is a zero of this product only after the
-half-plane identity is continued, and that continuation is not a theorem here. -/
-theorem rh_one_piece (frontier : Frontier) (s : ℂ) :
-    (zetaProduct s = 0 → s ≠ 1 → (¬ ∃ n : ℕ, s = -((n : ℂ) + 1)) → s.re = 1 / 2) ∧
-      (1 < s.re → dedekindZeta K s = zetaProduct s ∧ dedekindZeta K s ≠ 0) := by
-  refine ⟨?_, ?_⟩
-  · intro hz hpole htriv
-    rcases mul_eq_zero.mp hz with hzζ | hL
-    · have hnot : ¬ ∃ n : ℕ, s = -2 * ((n : ℂ) + 1) := by
-        intro ⟨n, hn⟩
-        apply htriv
-        refine ⟨2 * n + 1, ?_⟩
-        rw [hn]
-        push_cast
-        ring_nf
-      exact frontier.riemann s hzζ hnot hpole
-    · have hnot : ¬ ∃ n : ℕ, s = -((2 * (n : ℂ)) + 1) := by
-        intro ⟨n, hn⟩
-        apply htriv
-        refine ⟨2 * n, ?_⟩
-        rw [hn]
-        push_cast
-        ring_nf
-      exact frontier.dirichlet s hL hnot
-  · intro hs
-    have heq : dedekindZeta K s = zetaProduct s := frontier.half s hs
-    refine ⟨heq, ?_⟩
-    rw [heq]
-    exact zetaProduct_ne_zero_of_one_le_re hs.le
 
 /-! ## Summit key: alpha on the critical line, no terminating omega
 
@@ -865,12 +692,8 @@ theorem criticalTangent_eq (t : ℝ) :
     deriv criticalTrajectory t = deriv zetaProduct (criticalPoint t) * Complex.I :=
   (hasDerivAt_criticalTrajectory t).deriv
 
-/-- Where the summit key stops.
-
-The antecedent is `alphaForced` together with `noTerminatingOmega`, both proved.
-The consequent is the zero line. An implication whose antecedent is proved is the
-consequent, so this is not a cleaner frontier than `Frontier`, and `rh_one_piece`
-does not take it as a hypothesis. -/
+/-- The candidate implication has a proved antecedent (`alphaForced` and
+`noTerminatingOmega`). Its remaining content is exactly the conclusion about the zeros. -/
 def TangentialExtrapolation : Prop :=
   ((∀ t : ℝ, (criticalPoint t).re = 1 / 2) ∧ ¬ ∃ B : ℝ, ∀ t : ℝ, (criticalPoint t).im ≤ B) →
     ∀ s : ℂ, NontrivialZero s → s.re = 1 / 2
