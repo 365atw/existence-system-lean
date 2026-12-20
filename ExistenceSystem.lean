@@ -61,7 +61,7 @@ The numbering follows Kari A Light’s Note. The 26 KL modules retain its labels
 * `KL2`  Every rational polynomial vanishing at φ is divisible by X² − X − 1.
 * `KL3`  For r > 0 the quartic potential has exactly two minima, at ±√r.
 * `KL4`  Irrationality rules out integer relations with 1 but does not guarantee a quadratic lift.
-* `KL5`  No three signed star vectors sum to zero. The two second-shell lengths have ratio φ.
+* `KL5`  No three distinct signed star vectors sum to zero. The two second-shell lengths have ratio φ.
 * `KL6`  A monomial with index sum zero is constant under uniform perpendicular shifts.
 * `KL7`  For a differentiable energy, invariance along a subspace forces the mixed Hessian block to vanish.
 * `KL8`  All shifts along a symmetry subspace minimize the restricted energy. A linear bias separates the quartic wells.

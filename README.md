@@ -28,7 +28,7 @@ All mathematics: Kari A Light.
 | [KL2](ExistenceSystem/KL2.lean) | Every rational polynomial vanishing at φ is divisible by X² − X − 1. |
 | [KL3](ExistenceSystem/KL3.lean) | For r > 0 the quartic potential has exactly two minima, at ±√r. |
 | [KL4](ExistenceSystem/KL4.lean) | Irrationality rules out integer relations with 1 but does not guarantee a quadratic lift. |
-| [KL5](ExistenceSystem/KL5.lean) | No three signed star vectors sum to zero. The two second-shell lengths have ratio φ. |
+| [KL5](ExistenceSystem/KL5.lean) | No three distinct signed star vectors sum to zero. The two second-shell lengths have ratio φ. |
 | [KL6](ExistenceSystem/KL6.lean) | A monomial with index sum zero is constant under uniform perpendicular shifts. |
 | [KL7](ExistenceSystem/KL7.lean) | For a differentiable energy, invariance along a subspace forces the mixed Hessian block to vanish. |
 | [KL8](ExistenceSystem/KL8.lean) | All shifts along a symmetry subspace minimize the restricted energy. A linear bias separates the quartic wells. |
@@ -227,7 +227,7 @@ condition but cannot be a root of a monic integer quadratic.
 
 ## [KL5](ExistenceSystem/KL5.lean) · Two shells
 
-`no_closed_triad` excludes a zero sum of three vectors chosen from the six normalized
+`no_closed_triad` excludes a zero sum of three distinct vectors chosen from the six normalized
 star vectors and their negatives. For distinct indices the sums and differences
 give squared lengths 2 ± 2/√5. Their lengths have ratio φ (`shell_ratio`).
 
